@@ -1,0 +1,294 @@
+{
+ "version": 1,
+ "about": "Every sound the skill can use. id = name used in edit_plan.json. vol = a good starting gain (0-1) under a -14 LUFS voice. Pick by 'use', avoid what 'avoid' says. Add your own with: python scripts/sfx.py add FILE --category ... --tags ... --use ...",
+ "rules": [
+  "Sounds follow motion: every sound needs a visible cause on screen at that frame.",
+  "Never louder than the voice; duck under speech (engine does it).",
+  "Max ~1 notable sound per second; skip sounds for tiny moves.",
+  "Vary: do not use the same whoosh on 5 transitions in a row (alternate ids).",
+  "Trim long files: most whooshes should be 0.3-0.8 s in the edit."
+ ],
+ "sounds": [
+  {
+   "id": "whoosh",
+   "file": "synth/whoosh.wav",
+   "category": "whoosh",
+   "duration": 0.55,
+   "tags": [
+    "transition",
+    "fullscreen"
+   ],
+   "mood": "clean, airy",
+   "use": "a full-screen graphic or new scene enters",
+   "avoid": "under every small element; more than one per 2 s",
+   "vol": 0.35,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "whoosh_soft",
+   "file": "synth/whoosh_soft.wav",
+   "category": "whoosh",
+   "duration": 0.35,
+   "tags": [
+    "transition",
+    "light"
+   ],
+   "mood": "soft",
+   "use": "split layout, card slides, camera punch-in",
+   "avoid": "big reveals (too weak)",
+   "vol": 0.3,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "swipe",
+   "file": "synth/swipe.wav",
+   "category": "whoosh",
+   "duration": 0.18,
+   "tags": [
+    "text",
+    "fast"
+   ],
+   "mood": "quick, crisp",
+   "use": "a word or line of kinetic text lands; a pill/caption slides in",
+   "avoid": "long moves",
+   "vol": 0.3,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "swoosh_up",
+   "file": "synth/swoosh_up.wav",
+   "category": "whoosh",
+   "duration": 0.6,
+   "tags": [
+    "chapter",
+    "rise"
+   ],
+   "mood": "uplifting",
+   "use": "into a chapter / section title card",
+   "avoid": "mid-sentence",
+   "vol": 0.4,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "pop",
+   "file": "synth/pop.wav",
+   "category": "pop",
+   "duration": 0.12,
+   "tags": [
+    "ui",
+    "card",
+    "icon"
+   ],
+   "mood": "playful, light",
+   "use": "a card, icon, badge or sticker appears",
+   "avoid": "serious / sad topics",
+   "vol": 0.4,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "click",
+   "file": "synth/click.wav",
+   "category": "click",
+   "duration": 0.05,
+   "tags": [
+    "ui",
+    "list",
+    "check"
+   ],
+   "mood": "neutral, precise",
+   "use": "list rows, check marks, cursor clicks in a screen recording",
+   "avoid": "more than ~4 per second",
+   "vol": 0.45,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "tick",
+   "file": "synth/tick.wav",
+   "category": "click",
+   "duration": 0.03,
+   "tags": [
+    "ui",
+    "subtle"
+   ],
+   "mood": "very subtle",
+   "use": "tiny accents: counter steps, caption word pops (sparingly)",
+   "avoid": "as a main sound",
+   "vol": 0.3,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "typing",
+   "file": "synth/typing.wav",
+   "category": "typing",
+   "duration": 2.4,
+   "tags": [
+    "prompt",
+    "code",
+    "text"
+   ],
+   "mood": "busy, techy",
+   "use": "under a prompt box or code typing on screen (fit to the typing length)",
+   "avoid": "when nothing is typed",
+   "vol": 0.35,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "riser",
+   "file": "synth/riser.wav",
+   "category": "riser",
+   "duration": 1.4,
+   "tags": [
+    "build",
+    "intro",
+    "reveal"
+   ],
+   "mood": "tension",
+   "use": "the 1-1.5 s build-up before an intro title, big number or reveal (land the hit on the reveal)",
+   "avoid": "in the middle of normal talking",
+   "vol": 0.45,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "hit",
+   "file": "synth/hit.wav",
+   "category": "impact",
+   "duration": 1.4,
+   "tags": [
+    "intro",
+    "logo",
+    "land"
+   ],
+   "mood": "heavy, cinematic",
+   "use": "a title/logo lands; end of a riser",
+   "avoid": "more than 2-3 times per video",
+   "vol": 0.6,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "ding",
+   "file": "synth/ding.wav",
+   "category": "notification",
+   "duration": 1.0,
+   "tags": [
+    "success",
+    "payoff",
+    "stat"
+   ],
+   "mood": "positive",
+   "use": "a number lands, a winner is shown, a 'this is for you' payoff",
+   "avoid": "negative points",
+   "vol": 0.3,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "shimmer",
+   "file": "synth/shimmer.wav",
+   "category": "misc",
+   "duration": 1.2,
+   "tags": [
+    "sparkle",
+    "logo"
+   ],
+   "mood": "magical",
+   "use": "logo sting sparkle, 'magic' moments",
+   "avoid": "tech/serious content repeatedly",
+   "vol": 0.3,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "whoosh_big",
+   "file": "synth/whoosh_big.wav",
+   "category": "whoosh",
+   "duration": 1.0,
+   "tags": [
+    "transition",
+    "big",
+    "whip"
+   ],
+   "mood": "powerful, fast",
+   "use": "a big scene change, whip pan, jump to a new chapter",
+   "avoid": "small moves; more than once per 10 s",
+   "vol": 0.35,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "boom",
+   "file": "synth/boom.wav",
+   "category": "impact",
+   "duration": 2.2,
+   "tags": [
+    "reveal",
+    "cinematic",
+    "low"
+   ],
+   "mood": "heavy, dramatic",
+   "use": "the one big reveal or title drop of the video",
+   "avoid": "tutorials' small moments; more than 1-2 per video",
+   "vol": 0.5,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "pop_bright",
+   "file": "synth/pop_bright.wav",
+   "category": "pop",
+   "duration": 0.1,
+   "tags": [
+    "ui",
+    "playful",
+    "icon"
+   ],
+   "mood": "bright, playful",
+   "use": "icons, emoji, stickers, badges popping in (playful styles)",
+   "avoid": "serious / cinematic styles",
+   "vol": 0.35,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "mouse_click",
+   "file": "synth/mouse_click.wav",
+   "category": "click",
+   "duration": 0.06,
+   "tags": [
+    "ui",
+    "screen",
+    "cursor"
+   ],
+   "mood": "realistic, dry",
+   "use": "a real mouse click in a screen recording or UI mockup",
+   "avoid": "clicks nobody sees on screen",
+   "vol": 0.45,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "notify",
+   "file": "synth/notify.wav",
+   "category": "notification",
+   "duration": 0.7,
+   "tags": [
+    "message",
+    "alert",
+    "ui"
+   ],
+   "mood": "friendly, clear",
+   "use": "a message, notification, comment or alert graphic appears",
+   "avoid": "general transitions",
+   "vol": 0.35,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "beep",
+   "file": "synth/beep.wav",
+   "category": "misc",
+   "duration": 1.0,
+   "tags": [
+    "censor",
+    "bleep"
+   ],
+   "mood": "neutral",
+   "use": "bleeping a word: trim to the word length",
+   "avoid": "anything else",
+   "vol": 0.4,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "name": "cream-bold",
+ "description": "Off-white with a yellow glow, heavy bold caps headlines, gold accent, white cards with long soft shadows; almost no speaker on screen. For hype, opinion and 'how I built this' videos.",
+ "learned_from": ["built-in (measured from bold editorial-style creator videos, 2026)"],
+ "theme": "cream",
+ "vars": {"--acc": "#D4A20B", "--bad": "#E0484F"},
+ "palette": ["#F4F2EE", "#F3E6B0", "#FFFFFF", "#161514", "#D4A20B", "#E0484F"],
+ "typography": {
+  "display_font": "Montserrat Black / ExtraBold", "body_font": "Montserrat", "weights": "900 headlines, 700 labels",
+  "case": "ALL CAPS headlines, keyword in gold with a period", "tracking": "tight (-0.005em)",
+  "sizes_px_1080p": {"hero": 132, "headline": 92, "card_label": 40, "caption": 0, "small_label": 24}
+ },
+ "motion": {
+  "entrance": "each word rises out of a mask (yPercent 110 -> 0) in 0.12-0.34 s, power4.out, locked to the voice",
+  "stagger_s": 0.12, "list_sync": "cards swap in place on their words; check badges pop (back.out 1.8)",
+  "hold": "layout scales 2-4 % over the beat",
+  "exit": "cards swap in place; hard cuts",
+  "camera": "speaker only inside small cards"
+ },
+ "transitions": "hard cuts; cards replace each other in place",
+ "graphics": ["kinetic", "title", "cards", "compare", "checklist", "wave", "prompt"],
+ "pacing": {"face_max": 0.12, "side_min": 0.10, "graphics_min": 0.65, "max_still": 2.0, "max_run": 6},
+ "captions": {"on": false},
+ "sound": {"music": "optional upbeat bed", "sfx_density": "pop on each card, whoosh on each full-screen change",
+           "sfx_map": {"pop": "pop_bright", "whoosh": "whoosh_soft"}},
+ "speech_wpm": 190
+}

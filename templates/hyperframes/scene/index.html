@@ -1,0 +1,515 @@
+<!doctype html>
+<!--
+  VIDEO EDITING SKILL - one HyperFrames scene template, every graphic type.
+  Rendered once per beat by scripts/engine.py. Before each render the engine writes assets/spec.js
+  (window.__SPEC = {...}); a long spec does not fit on a Windows command line.
+  spec = {type, theme, dur, alpha, ...type fields}; times inside spec are SECONDS FROM THE BEAT START.
+  Built-in themes (see styles/*.json):  dark  = warm near-black, coral accent, serif headings
+                                        cream = off-white + yellow glow, heavy bold caps, gold accent
+                                        white = white -> ice blue, clean Helvetica-like sans, coral accent
+  Full-frame types render opaque mp4; overlay types (alpha=true) render ProRes 4444 mov with transparency.
+-->
+<html lang="en" data-composition-variables='[{"id":"spec","type":"string","label":"Scene spec (JSON)","default":"{\"type\":\"kinetic\",\"theme\":\"white\",\"dur\":4,\"words\":[{\"w\":\"People\",\"at\":0.2},{\"w\":\"using\",\"at\":0.5},{\"w\":\"AI\",\"at\":0.8,\"acc\":true},{\"w\":\"to\",\"at\":1.1},{\"w\":\"make\",\"at\":1.3},{\"w\":\"videos\",\"at\":1.6}],\"logo\":\"spark\"}"}]'>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<!-- scripts/engine.py writes the current beat's spec here before each render (a long spec does not fit on a Windows command line) -->
+<script src="assets/spec.js"></script>
+<style>
+@font-face { font-family: "VES Inter"; font-weight: 400; src: url("assets/fonts/inter-latin-400-normal.woff2"); }
+@font-face { font-family: "VES Inter"; font-weight: 500; src: url("assets/fonts/inter-latin-500-normal.woff2"); }
+@font-face { font-family: "VES Inter"; font-weight: 600; src: url("assets/fonts/inter-latin-600-normal.woff2"); }
+@font-face { font-family: "VES Inter"; font-weight: 700; src: url("assets/fonts/inter-latin-700-normal.woff2"); }
+@font-face { font-family: "VES Mont"; font-weight: 700; src: url("assets/fonts/montserrat-latin-700-normal.woff2"); }
+@font-face { font-family: "VES Mont"; font-weight: 800; src: url("assets/fonts/montserrat-latin-800-normal.woff2"); }
+@font-face { font-family: "VES Mont"; font-weight: 900; src: url("assets/fonts/montserrat-latin-900-normal.woff2"); }
+@font-face { font-family: "VES Serif"; font-weight: 400; src: url("assets/fonts/source-serif-4-latin-400-normal.woff2"); }
+@font-face { font-family: "VES Serif"; font-weight: 500; src: url("assets/fonts/source-serif-4-latin-500-normal.woff2"); }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: transparent; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+
+/* ---------- theme tokens (sampled hex from the reference frames) ---------- */
+#root.dark  { --bg:#141210; --bg2:#1C1917; --card:#211E1C; --card2:#2A2624; --line:rgba(255,255,255,.07); --ink:#EEEAE5; --muted:#8C857E;
+              --acc:#D97757; --acc2:#E8A07F; --ok:#7BC47F; --bad:#E5534B; --shadow:0 30px 80px rgba(0,0,0,.55);
+              --display:"VES Serif", serif; --dw:400; --body:"VES Inter", sans-serif; --caps:none; --track:-0.01em; }
+#root.cream { --bg:#F4F2EE; --bg2:#F3E9C6; --card:#FFFFFF; --card2:#FBF8F0; --line:rgba(40,30,10,.08); --ink:#161514; --muted:#8E8A80;
+              --acc:#D4A20B; --acc2:#F2D46A; --ok:#D4A20B; --bad:#E0484F; --shadow:0 26px 60px rgba(70,55,20,.14);
+              --display:"VES Mont", sans-serif; --dw:900; --body:"VES Mont", sans-serif; --caps:uppercase; --track:-0.005em; }
+#root.white { --bg:#FFFFFF; --bg2:#E8F4FB; --card:#FFFFFF; --card2:#F7F9FB; --line:#E5E8EC; --ink:#1E3A44; --muted:#8A9096;
+              --acc:#D97757; --acc2:#3B82F6; --ok:#22A06B; --bad:#E5534B; --shadow:0 24px 60px rgba(30,58,68,.12);
+              --display:"VES Inter", sans-serif; --dw:500; --body:"VES Inter", sans-serif; --caps:none; --track:-0.03em; }
+
+#bg { position: absolute; inset: 0; }
+.dark #bg  { background: radial-gradient(70% 55% at 50% 108%, rgba(217,119,87,.22) 0%, rgba(217,119,87,0) 70%), radial-gradient(120% 100% at 50% 30%, #1B1816 0%, #141210 60%, #0E0D0C 100%); }
+.cream #bg { background: radial-gradient(45% 55% at 92% 4%, rgba(243,214,120,.55) 0%, rgba(243,214,120,0) 70%), radial-gradient(40% 40% at 4% 100%, rgba(240,200,190,.25) 0%, rgba(0,0,0,0) 70%), #F4F2EE; }
+.white #bg { background: radial-gradient(60% 70% at 0% 0%, #E6F3FB 0%, rgba(230,243,251,0) 70%), radial-gradient(70% 70% at 100% 100%, #EAF5FB 0%, rgba(234,245,251,0) 70%), #FFFFFF; }
+#root.alpha #bg { display: none; }
+
+#stage, #sc { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.center { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.acc { color: var(--acc); }
+.card { background: var(--card); border-radius: 26px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.icon svg { width: 100%; height: 100%; }
+.muted { color: var(--muted); }
+
+/* kinetic */
+#kin { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 1560px; gap: 0 0.26em; text-align: center; }
+.kw { display: inline-block; position: relative; font-family: var(--display); font-weight: var(--dw); color: var(--ink); text-transform: var(--caps); letter-spacing: var(--track); line-height: 1.08; }
+.cream .kw { overflow: hidden; padding: 0 0.02em 0.06em; }
+.kw > span { display: inline-block; }
+.dark .kw { font-family: "VES Inter", sans-serif; font-weight: 600; letter-spacing: -0.02em; }
+#logo { width: 92px; height: 92px; margin-bottom: 34px; color: var(--acc); }
+#logo svg, #logo img { width: 100%; height: 100%; object-fit: contain; }
+
+/* title */
+#kick { font: 500 46px/1 var(--body); color: var(--ink); padding: 14px 26px; border-radius: 16px; background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.06); margin-bottom: 30px; }
+.cream #kick { font-weight: 800; color: var(--acc); background: transparent; border: 0; box-shadow: none; font-size: 54px; padding: 0; letter-spacing: .02em; }
+.dark #kick { font: 600 26px/1 "VES Inter"; letter-spacing: .22em; text-transform: uppercase; color: var(--acc); background: transparent; border: 0; box-shadow: none; padding: 0; }
+#ttl { font-family: var(--display); font-weight: var(--dw); color: var(--ink); text-transform: var(--caps); letter-spacing: var(--track); text-align: center; line-height: 1.02; max-width: 1600px; }
+.white #ttl { background: linear-gradient(180deg, #2A5563 0%, #173540 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#icons { display: flex; gap: 48px; margin-top: 44px; }
+#icons .icon { width: 56px; height: 56px; color: var(--muted); }
+#icons .icon.on { color: var(--acc2); }
+#swash { margin-top: 26px; }
+
+/* agenda */
+#ag { width: 1320px; }
+#aghead { display: flex; justify-content: space-between; font: 600 26px/1 "VES Inter"; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px; }
+#aghead .l::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--acc); margin-right: 12px; transform: translateY(1px); }
+.row { display: flex; align-items: center; height: 92px; padding: 0 34px; margin-bottom: 12px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.10); position: relative; }
+.row .n { font: 400 38px/1 "VES Inter"; color: var(--muted); width: 92px; }
+.row .ic { width: 46px; height: 46px; color: var(--muted); margin-right: 26px; }
+.row .tx { font: 500 40px/1 var(--body); color: var(--ink); flex: 1; letter-spacing: -0.01em; }
+.cream .row .tx { font-weight: 800; font-size: 34px; text-transform: uppercase; }
+.row .lk { width: 30px; height: 30px; color: var(--muted); opacity: .7; }
+.row .glow { position: absolute; inset: -2px; border-radius: 20px; border: 2px solid var(--acc); box-shadow: 0 0 40px rgba(217,119,87,.35), inset 0 0 30px rgba(217,119,87,.12); opacity: 0; }
+.cream .row .glow { box-shadow: 0 0 30px rgba(212,162,11,.3); }
+
+/* cards row */
+#ctitle { font-family: var(--display); font-weight: var(--dw); text-transform: var(--caps); color: var(--ink); font-size: 84px; letter-spacing: var(--track); margin-bottom: 60px; text-align: center; }
+.dark #ctitle { font-weight: 400; }
+#cards { display: flex; gap: 40px; justify-content: center; }
+.cd { width: 310px; height: 310px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 18px; }
+.cd .icon { width: 104px; height: 104px; color: var(--ink); margin-bottom: 24px; }
+.cd .lb { font: 600 34px/1.15 var(--body); color: var(--ink); text-align: center; text-transform: var(--caps); }
+.cream .cd .lb { font-weight: 800; font-size: 24px; }
+.cd .sb { font: 500 22px/1.2 var(--body); color: var(--muted); margin-top: 8px; text-align: center; }
+.cd .badge { position: absolute; top: -16px; right: -16px; width: 56px; height: 56px; border-radius: 50%; background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+.cd .badge svg { width: 26px; height: 26px; }
+.cd .x { position: absolute; left: 40px; right: 40px; top: 50%; height: 6px; border-radius: 3px; background: var(--bad); transform-origin: left center; rotate: -12deg; }
+.cd.dim .icon, .cd.dim .lb { opacity: .45; }
+.cd .num { font: 400 30px/1 "VES Inter"; color: var(--muted); }
+
+/* compare */
+#cmp { display: flex; gap: 60px; }
+.col { width: 720px; min-height: 470px; padding: 48px 52px; position: relative; }
+.col h3 { display: flex; align-items: center; gap: 18px; font: 800 40px/1 var(--body); color: var(--ink); text-transform: var(--caps); margin-bottom: 34px; }
+.white .col h3, .dark .col h3 { font-weight: 600; }
+.col h3 .icon { width: 44px; height: 44px; color: var(--acc); }
+.it { display: flex; align-items: flex-start; gap: 22px; font: 600 44px/1.25 var(--body); color: var(--ink); margin-bottom: 22px; }
+.it .mk { width: 48px; height: 48px; flex: none; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: var(--ok); margin-top: 2px; }
+.it .mk.bad { background: var(--bad); }
+.it .mk svg { width: 24px; height: 24px; }
+.it .sub { display: block; font: 500 24px/1.2 var(--body); color: var(--muted); margin-top: 4px; text-transform: none; }
+.col .win { position: absolute; inset: -4px; border-radius: 30px; border: 4px solid var(--acc); opacity: 0; }
+
+/* checklist */
+#chk { width: 1040px; padding: 64px 76px; }
+#chk h2 { font: 800 68px/1 var(--body); color: var(--ink); display: inline-block; position: relative; letter-spacing: -0.01em; }
+.white #chk h2, .dark #chk h2 { font-weight: 600; }
+#chk h2 svg { position: absolute; left: -6px; bottom: -22px; width: calc(100% + 12px); height: 26px; overflow: visible; }
+#chkl { margin-top: 52px; }
+#tag { display: inline-block; position: relative; margin-top: 22px; font: 800 42px/1 var(--body); color: var(--ink); padding: 14px 30px; }
+#tag svg { position: absolute; inset: -10px -18px; width: calc(100% + 36px); height: calc(100% + 20px); overflow: visible; }
+
+/* prompt */
+#pr { width: 1300px; }
+#prh { display: flex; align-items: center; justify-content: center; gap: 22px; font: 400 76px/1 "VES Serif"; color: var(--ink); margin-bottom: 44px; letter-spacing: -0.01em; }
+#prh .icon { width: 64px; height: 64px; color: var(--acc); }
+.cream #prh { font: 900 64px/1 "VES Mont"; text-transform: uppercase; }
+#prb { padding: 40px 44px 30px; min-height: 260px; position: relative; }
+#prlab { position: absolute; top: -22px; left: 30px; font: 700 20px/1 "VES Inter"; padding: 10px 16px; border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 6px 16px rgba(0,0,0,.08); border: 1px solid var(--line); }
+#prlab::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--acc); margin-right: 10px; transform: translateY(-1px); }
+#prt { font: 500 36px/1.45 "VES Inter"; color: var(--ink); white-space: pre-wrap; min-height: 110px; }
+.cream #prt { font: 700 34px/1.45 "VES Mont"; }
+#prt .hl { color: var(--acc); background: color-mix(in srgb, var(--acc) 14%, transparent); border-radius: 6px; padding: 0 4px; }
+#caret { display: inline-block; width: 3px; height: 1.1em; background: var(--ink); vertical-align: -0.18em; margin-left: 2px; }
+#prf { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; font: 500 22px/1 "VES Inter"; color: var(--muted); }
+#prf .send { width: 52px; height: 52px; border-radius: 14px; background: var(--acc); display: flex; align-items: center; justify-content: center; color: #fff; }
+#prf .send svg { width: 28px; height: 28px; }
+
+/* stat */
+#stv { font: 500 260px/1 "VES Inter"; color: var(--ink); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.cream #stv { font: 900 250px/1 "VES Mont"; }
+.dark #stv { font: 400 250px/1 "VES Serif"; }
+#stbar { width: 980px; height: 22px; border-radius: 11px; background: color-mix(in srgb, var(--muted) 22%, transparent); margin-top: 44px; overflow: hidden; }
+#stbar i { display: block; height: 100%; border-radius: 11px; background: var(--acc); transform-origin: left center; }
+#stl { font: 500 52px/1.2 var(--body); color: var(--muted); margin-top: 26px; text-align: center; max-width: 1300px; text-transform: none; }
+.cream #stl { font-weight: 800; color: var(--ink); text-transform: uppercase; font-size: 40px; }
+
+/* wave roadmap */
+#wave { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+.wl { font: 600 38px/1.1 var(--body); fill: var(--muted); text-anchor: middle; }
+.cream .wl { font-weight: 800; font-size: 32px; text-transform: uppercase; }
+.wn { font: 500 24px/1 "VES Inter"; fill: var(--muted); text-anchor: middle; }
+.wl.on { fill: var(--ink); }
+
+/* split: face card hole on the left, panel on the right (alpha render; FFmpeg/Resolve puts the face under the hole) */
+#sp-panel { position: absolute; left: 1010px; top: 160px; width: 800px; height: 760px; padding: 60px 56px; display: flex; flex-direction: column; justify-content: center; }
+#sp-t { font-family: var(--display); font-weight: var(--dw); text-transform: var(--caps); color: var(--ink); font-size: 68px; line-height: 1.08; letter-spacing: var(--track); margin-bottom: 40px; }
+.dark #sp-t { font-size: 64px; }
+#sp-ring { position: absolute; border-radius: 30px; border: 1px solid var(--line); box-shadow: var(--shadow); }
+#sp-panel.pn-kinetic, #sp-panel.pn-cards, #sp-panel.pn-stat { padding: 20px 10px 20px 30px; }
+#sp-k { display: flex; flex-wrap: wrap; gap: 0 0.24em; line-height: 1.06; }
+#sp-k .kw { font-size: inherit; }
+#sp-ul { width: 220px; height: 10px; border-radius: 5px; background: var(--acc); margin-top: 34px; transform-origin: left center; }
+#sp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+.sc { height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; padding: 16px; }
+.sc .icon { width: 92px; height: 92px; color: var(--ink); margin-bottom: 20px; }
+.sc .lb { font: 600 34px/1.15 var(--body); color: var(--ink); text-align: center; text-transform: var(--caps); }
+.cream .sc .lb { font-weight: 800; font-size: 28px; }
+.sc .badge { position: absolute; top: -16px; right: -16px; width: 52px; height: 52px; border-radius: 50%; background: var(--acc); color: #fff; display: flex; align-items: center; justify-content: center; }
+.sc .badge svg { width: 26px; height: 26px; }
+.sc .x { position: absolute; left: 40px; right: 40px; top: 50%; height: 6px; border-radius: 3px; background: var(--bad); transform-origin: left center; rotate: -12deg; }
+.sc.dim .icon, .sc.dim .lb { opacity: .45; }
+#sp-v { font: 500 230px/1 "VES Inter"; color: var(--ink); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.cream #sp-v { font: 900 210px/1 "VES Mont"; } .dark #sp-v { font: 400 220px/1 "VES Serif"; }
+#sp-l { font: 500 46px/1.2 var(--body); color: var(--muted); margin-top: 20px; text-transform: none; }
+#sp-chip { position: absolute; display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-radius: 999px; background: rgba(255,255,255,.95); font: 600 32px/1 "VES Inter"; color: #151515; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#sp-chip span { width: 12px; height: 12px; border-radius: 50%; background: var(--acc); }
+
+/* overlays on the face (alpha) */
+#pill { position: absolute; left: 0; right: 0; bottom: 92px; text-align: center; }
+#pill .tx { display: inline-flex; align-items: center; gap: 16px; font: 600 50px/1 "VES Inter"; color: #fff; text-shadow: 0 2px 18px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.5); letter-spacing: -0.01em; }
+#pill .tx svg { width: 50px; height: 50px; }
+#pill.tag .tx { font: 600 46px/1 "VES Inter"; color: #1b1b1b; text-shadow: none; background: #fff; padding: 24px 38px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+#pill.tag .tx::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--acc); }
+#ll { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+#llline { position: absolute; left: 0; width: 1920px; height: 3px; background: rgba(255,255,255,.92); transform-origin: left center; box-shadow: 0 0 8px rgba(0,0,0,.25); }
+.lld { position: absolute; width: 22px; height: 22px; margin: -9.5px 0 0 -11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 7px rgba(255,255,255,.18), 0 2px 8px rgba(0,0,0,.3); }
+.lll { position: absolute; transform: translateX(-50%); font: 500 40px/1 "VES Inter"; color: #fff; white-space: nowrap; text-shadow: 0 2px 16px rgba(0,0,0,.6), 0 1px 3px rgba(0,0,0,.5); letter-spacing: -0.01em; }
+#llfade { position: absolute; left: 0; right: 0; bottom: 0; height: 360px; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.38) 100%); }
+#nc { position: absolute; left: 110px; bottom: 250px; display: flex; align-items: center; gap: 18px; padding: 20px 30px 20px 22px; border-radius: 22px; background: rgba(255,255,255,.96); box-shadow: 0 16px 40px rgba(0,0,0,.28); }
+#nc .av { width: 72px; height: 72px; border-radius: 16px; background: var(--acc); display: flex; align-items: center; justify-content: center; color: #fff; }
+#nc .av svg { width: 34px; height: 34px; }
+#nc .nm { font: 700 44px/1.1 "VES Inter"; color: #151515; }
+#nc .rl { font: 500 28px/1.2 "VES Inter"; color: #6f6f6f; margin-top: 4px; }
+
+/* intro sting */
+#in-logo { width: 190px; height: 190px; position: relative; color: var(--acc); }
+#in-logo svg, #in-logo img { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+#in-t { font-family: var(--display); font-weight: var(--dw); text-transform: var(--caps); color: var(--ink); font-size: 120px; line-height: 1.04; letter-spacing: var(--track); text-align: center; margin-top: 46px; max-width: 1600px; }
+.dark #in-t { font-size: 110px; }
+#in-s { font: 500 46px/1.2 var(--body); color: var(--muted); margin-top: 26px; text-transform: none; letter-spacing: 0; }
+.cream #in-s { font-weight: 700; }
+.in-ring { position: absolute; left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; border: 3px solid var(--acc); }
+#in-glow { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--acc) 30%, transparent) 0%, transparent 65%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene" data-start="0" data-duration="60" data-width="1920" data-height="1080">
+  <div id="bg" class="clip" data-start="0" data-duration="60" data-track-index="0"></div>
+  <div id="stage" class="clip" data-start="0" data-duration="60" data-track-index="1"><div id="sc"></div></div>
+</div>
+<script>
+(function () {
+  const V = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+  let S = window.__SPEC || V.spec;
+  if (typeof S === "string") S = JSON.parse(S);
+  S = S || {};
+  const T = S.type || "kinetic", DUR = +(S.dur || 4);
+  const root = document.getElementById("root"), stage = document.getElementById("sc");
+  root.classList.add(S.theme || "white");
+  if (S.alpha) root.classList.add("alpha");
+  // a learned style profile can recolour / refont any theme: S.vars = {"--acc": "#FF5A1F", "--display": "\"My Font\", sans-serif", ...}
+  if (S.vars) Object.entries(S.vars).forEach(([k, v]) => root.style.setProperty(k, v));
+  // extra fonts from styles/*.json or assets/fonts/extra: S.fonts = [{"family": "Hind Siliguri", "src": "assets/fonts/extra/x.woff2", "weight": 600}]
+  if (S.fonts) { const st = document.createElement("style"); st.textContent = S.fonts.map(f => `@font-face{font-family:"${f.family}";font-weight:${f.weight || 400};src:url("${f.src}")}`).join(" "); document.head.appendChild(st); }
+  const tl = gsap.timeline({ paused: true });
+  const EL = (tag, cls, html, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (parent || stage).appendChild(e); return e; };
+  const ICON = (name) => (S.icons && S.icons[name]) || "";
+  const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  const CROSS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const ARROW_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg>';
+  const SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  // generic 12-spoke spark (drawn, not a brand file); a real logo comes in as S.logo_svg or S.logo_img
+  const SPARK = (() => { let p = ""; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + 0.13, r1 = 10 + (i % 3) * 1.5, r2 = 46 - (i % 2) * 6;
+      p += `<line class="spk" x1="${50 + Math.cos(a) * r1}" y1="${50 + Math.sin(a) * r1}" x2="${50 + Math.cos(a) * r2}" y2="${50 + Math.sin(a) * r2}"/>`; }
+    return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="7.5" stroke-linecap="round">${p}</svg>`; })();
+  const LOGO = () => S.logo_svg ? S.logo_svg : S.logo_img ? `<img src="${S.logo_img}">` : SPARK;
+  const md = (s) => String(s || "").replace(/\*([^*]+)\*/g, '<span class="acc">$1</span>');
+  const at = (x, d) => (x == null ? d : +x);
+  // motion tokens measured from the references
+  const IN = { opacity: 1, filter: "blur(0px)", y: 0, scale: 1, duration: 0.45, ease: "expo.out" };
+  const FROM = { opacity: 0, filter: "blur(12px)", y: 22 };
+  const rise = (sel, t, extra) => tl.fromTo(sel, Object.assign({}, FROM, extra && extra.from), Object.assign({}, IN, extra && extra.to), t);
+  const drift = (sel, amt) => tl.fromTo(sel || "#sc", { scale: 1 }, { scale: 1 + (amt == null ? 0.035 : amt), duration: DUR, ease: "sine.inOut" }, 0);
+  const sz = (n, base) => base * (n <= 3 ? 1.25 : n <= 6 ? 1 : n <= 10 ? 0.8 : n <= 16 ? 0.64 : 0.52);
+
+  if (T === "kinetic") {
+    const box = EL("div", "center");
+    if (S.logo && S.logo !== "none") { const l = EL("div", "", LOGO(), box); l.id = "logo"; tl.fromTo(l, { scale: 0.2, opacity: 0, rotate: -40 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.5, ease: "back.out(1.8)" }, 0.02); }
+    const k = EL("div", "", "", box); k.id = "kin";
+    const words = S.words || [];
+    const base = S.theme === "cream" ? 132 : 140, fs = S.size || sz(words.length, base);
+    k.style.fontSize = fs + "px";
+    words.forEach((w, i) => {
+      const s = EL("span", "kw" + (w.acc ? " acc" : ""), `<span>${w.w}</span>`, k);
+      if (w.acc) s.style.color = "var(--acc)";
+      if (w.br) EL("div", "", "", k).style.flexBasis = "100%";
+      const t = at(w.at, 0.1 + i * 0.16);
+      if (S.theme === "cream") tl.fromTo(s.firstChild, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: "power4.out" }, t);           // 
+      else tl.fromTo(s, { opacity: 0, filter: "blur(14px)", y: 10 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.42, ease: "expo.out" }, t); // 
+    });
+    drift(null, 0.04);
+  }
+
+  else if (T === "title") {
+    const box = EL("div", "center");
+    if (S.logo && S.logo !== "none") { const l = EL("div", "", LOGO(), box); l.id = "logo"; tl.fromTo(l, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(2)" }, 0.08); }
+    if (S.kicker) { const k = EL("div", "", S.kicker, box); k.id = "kick"; rise(k, 0.22, { from: { y: 0 } }); }
+    const t = EL("div", "", md(S.title), box); t.id = "ttl";
+    t.style.fontSize = (S.size || (String(S.title).length > 22 ? 120 : 170)) + "px";
+    rise(t, 0.3, { from: { filter: "blur(22px)", y: 30, scale: 0.96 }, to: { duration: 0.6 } });
+    if (S.theme === "cream") { const sw = EL("div", "", '<svg width="420" height="30" viewBox="0 0 420 30"><path d="M6 20 C 120 6, 300 6, 414 16" fill="none" stroke="var(--acc)" stroke-width="9" stroke-linecap="round"/></svg>', box); sw.id = "swash";
+      const p = sw.querySelector("path"); tl.fromTo(p, { strokeDasharray: 460, strokeDashoffset: 460 }, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out" }, 0.75); }
+    if (S.iconrow && S.iconrow.length) { const row = EL("div", "", "", box); row.id = "icons";
+      S.iconrow.forEach((n, i) => { const ic = EL("div", "icon" + (i === (S.iconrow_on ?? 0) ? " on" : ""), ICON(n), row); rise(ic, 0.75 + i * 0.06, { from: { y: 10, filter: "blur(6px)" }, to: { duration: 0.35 } }); }); }
+    drift(null, 0.03);
+  }
+
+  else if (T === "agenda") {
+    const agw = EL("div", "center"); const ag = EL("div", "", "", agw); ag.id = "ag";
+    const hd = EL("div", "", `<span class="l">${S.header || "In this video"}</span><span>${S.count || ((S.items || []).length + " chapters")}</span>`, ag); hd.id = "aghead";
+    rise(hd, 0.05, { from: { y: 0 } });
+    (S.items || []).forEach((it, i) => {
+      const r = EL("div", "row", `<div class="n">${it.n || String(i + 1).padStart(2, "0")}</div>${it.icon ? `<div class="ic icon">${ICON(it.icon)}</div>` : ""}<div class="tx">${md(it.text)}</div><div class="lk icon">${ICON(S.lock || "lock")}</div><div class="glow"></div>`, ag);
+      rise(r, at(it.at, 0.25 + i * 0.18), { from: { y: 26, filter: "blur(10px)" }, to: { duration: 0.5 } });
+    });
+    if (S.active != null) { const g = ag.querySelectorAll(".row")[S.active]; if (g) { tl.to(g.querySelector(".glow"), { opacity: 1, duration: 0.35, ease: "power2.out" }, at(S.active_at, 1.2));
+        tl.to(g, { scale: 1.03, duration: 0.45, ease: "expo.out" }, at(S.active_at, 1.2)); } }
+    drift(null, 0.025);
+  }
+
+  else if (T === "cards") {
+    const box = EL("div", "center");
+    if (S.title) { const h = EL("div", "", md(S.title), box); h.id = "ctitle"; rise(h, 0.05); }
+    const row = EL("div", "", "", box); row.id = "cards";
+    (S.items || []).forEach((it, i) => {
+      const c = EL("div", "cd card" + (it.state === "dim" ? " dim" : ""), (it.icon ? `<div class="icon">${ICON(it.icon)}</div>` : (it.num ? `<div class="num">${it.num}</div>` : "")) + `<div class="lb">${md(it.label)}</div>` + (it.sub ? `<div class="sb">${it.sub}</div>` : ""), row);
+      const t = at(it.at, 0.2 + i * 0.35);
+      tl.fromTo(c, { opacity: 0, scale: 0.86, y: 30, filter: "blur(10px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "back.out(1.5)" }, t);
+      if (it.state === "check") { const b = EL("div", "badge", CHECK, c); tl.fromTo(b, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(2.2)" }, at(it.state_at, t + 0.35)); }
+      if (it.state === "cross") { const x = EL("div", "x", "", c); tl.fromTo(x, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.out" }, at(it.state_at, t + 0.45)); }
+    });
+    const n = (S.items || []).length; if (n > 5) row.style.gap = "24px", row.querySelectorAll(".cd").forEach((c) => { c.style.width = c.style.height = "250px"; });
+    drift(null, 0.03);
+  }
+
+  else if (T === "compare") {
+    const box = EL("div", "center");
+    if (S.title) { const h = EL("div", "", md(S.title), box); h.id = "ctitle"; rise(h, 0.05); }
+    const w = EL("div", "", "", box); w.id = "cmp";
+    ["left", "right"].forEach((side, si) => {
+      const C = S[side] || {}; const col = EL("div", "col card", `<h3>${C.icon ? `<span class="icon">${ICON(C.icon)}</span>` : ""}${md(C.title)}</h3>`, w);
+      rise(col, at(C.at, 0.1 + si * 0.25), { from: { y: 40, scale: 0.97 }, to: { duration: 0.55 } });
+      (C.items || []).forEach((it, i) => { const bad = it.bad || C.bad;
+        const e = EL("div", "it", `<span class="mk${bad ? " bad" : ""}">${bad ? CROSS : CHECK}</span><span>${md(it.text)}${it.sub ? `<span class="sub">${it.sub}</span>` : ""}</span>`, col);
+        rise(e, at(it.at, 0.6 + si * 0.3 + i * 0.4), { from: { y: 12, filter: "blur(8px)" }, to: { duration: 0.4 } }); });
+      if (S.winner === side) { const g = EL("div", "win", "", col); tl.fromTo(g, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, at(S.winner_at, DUR - 1.2)); }
+    });
+    drift(null, 0.025);
+  }
+
+  else if (T === "checklist") {
+    const box = EL("div", "center");
+    const c = EL("div", "card", "", box); c.id = "chk";
+    const h = EL("h2", "", md(S.title) + '<svg viewBox="0 0 300 26" preserveAspectRatio="none"><path d="M4 16 C 80 6, 200 4, 296 12" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round"/></svg>', c);
+    rise(c, 0.02, { from: { y: 40, scale: 0.97 }, to: { duration: 0.55 } });
+    tl.fromTo(h.querySelector("path"), { strokeDasharray: 330, strokeDashoffset: 330 }, { strokeDashoffset: 0, duration: 0.55, ease: "power2.out" }, 0.45);
+    const l = EL("div", "", "", c); l.id = "chkl";
+    (S.items || []).forEach((it, i) => { const e = EL("div", "it", `<span class="mk${it.bad ? " bad" : ""}">${it.bad ? CROSS : CHECK}</span><span>${md(it.text)}${it.sub ? `<span class="sub">${it.sub}</span>` : ""}</span>`, l);
+      const t = at(it.at, 0.8 + i * 0.5); rise(e, t, { from: { y: 12, filter: "blur(8px)" }, to: { duration: 0.4 } });
+      tl.fromTo(e.querySelector(".mk"), { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, t + 0.05); });
+    if (S.tag) { const tg = EL("div", "", `${md(S.tag.text)}<svg viewBox="0 0 200 70" preserveAspectRatio="none"><path d="M100 4 C 30 2, 4 20, 6 38 C 8 60, 60 68, 110 66 C 170 64, 198 50, 194 30 C 190 10, 150 2, 90 6" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round"/></svg>`, l); tg.id = "tag";
+      const t = at(S.tag.at, DUR - 1.6); rise(tg, t, { from: { y: 10 } });
+      tl.fromTo(tg.querySelector("path"), { strokeDasharray: 560, strokeDashoffset: 560 }, { strokeDashoffset: 0, duration: 0.6, ease: "power2.inOut" }, t + 0.2); }
+    drift(null, 0.025);
+  }
+
+  else if (T === "prompt") {
+    const box = EL("div", "center");
+    const p = EL("div", "", "", box); p.id = "pr";
+    if (S.heading) { const h = EL("div", "", (S.logo !== "none" ? `<span class="icon">${LOGO()}</span>` : "") + md(S.heading), p); h.id = "prh"; rise(h, 0.05); }
+    const b = EL("div", "card", "", p); b.id = "prb"; rise(b, 0.18, { from: { y: 30 } });
+    if (S.label) { const lb = EL("div", "", S.label, b); lb.id = "prlab"; }
+    const txt = EL("div", "", "", b); txt.id = "prt";
+    EL("div", "", `<span>${S.footer || "+"}</span><span class="send">${SEND}</span>`, b).id = "prf";
+    // typing: characters revealed between t0..t1; *x* marks highlighted phrases
+    const raw = String(S.text || ""), segs = []; let hl = false;
+    raw.split("*").forEach((part, i) => { if (part) segs.push({ s: part, hl: i % 2 === 1 }); });
+    const total = segs.reduce((a, s) => a + s.s.length, 0), t0 = at(S.t0, 0.5), t1 = Math.max(t0 + 0.3, at(S.t1, Math.min(DUR - 0.6, t0 + total / 26)));
+    const spans = []; segs.forEach((sg) => { const sp = EL("span", sg.hl ? "hl" : "", "", txt); spans.push([sp, sg]); });
+    const caret = EL("span", "", "", txt); caret.id = "caret";
+    const st = { n: 0 };
+    const render = () => { let left = Math.round(st.n); spans.forEach(([sp, sg]) => { const k = Math.max(0, Math.min(sg.s.length, left)); sp.textContent = sg.s.slice(0, k); left -= k; }); };
+    tl.fromTo(st, { n: 0 }, { n: total, duration: t1 - t0, ease: "none", onUpdate: render }, t0);
+    tl.call(render, null, 0);
+    for (let t = 0; t < DUR; t += 0.5) tl.set(caret, { opacity: (t > t0 && t < t1) ? 1 : ((t * 2) % 2 < 1 ? 1 : 0) }, t);
+    drift(null, 0.02);
+  }
+
+  else if (T === "stat") {
+    const box = EL("div", "center");
+    const v = EL("div", "", "", box); v.id = "stv";
+    const useBar = S.bar ?? (S.suffix === "%");
+    const bar = useBar ? EL("div", "", "<i></i>", box) : null; if (bar) bar.id = "stbar";
+    const l = EL("div", "", md(S.label), box); l.id = "stl";
+    const st = { n: +(S.from || 0) }, dec = +(S.decimals || 0), pre = S.prefix || "", suf = S.suffix || "";
+    const fmt = () => { v.textContent = pre + st.n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; };
+    rise(v, at(S.at, 0.1), { from: { scale: 0.9 } });
+    tl.fromTo(st, { n: +(S.from || 0) }, { n: +S.value, duration: +(S.count_dur || 1.1), ease: "power3.out", onUpdate: fmt }, at(S.at, 0.1));
+    tl.call(fmt, null, 0);
+    if (bar) { const mx = +(S.max || 100); rise(bar, at(S.at, 0.1) + 0.1, { from: { y: 10 } });
+      tl.fromTo(bar.firstChild, { scaleX: +(S.from || 0) / mx }, { scaleX: +S.value / mx, duration: +(S.count_dur || 1.1), ease: "power3.out" }, at(S.at, 0.1)); }
+    rise(l, at(S.label_at, at(S.at, 0.1) + 0.5));
+    drift(null, 0.03);
+  }
+
+  else if (T === "wave") {
+    const nodes = S.nodes || [], n = nodes.length, x0 = 190, x1 = 1730, yc = 560, amp = 150;
+    const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"); svg.id = "wave"; svg.setAttribute("viewBox", "0 0 1920 1080"); stage.appendChild(svg);
+    const pts = []; const steps = 400, per = (x1 - x0) / Math.max(1, n - 1);
+    for (let i = 0; i <= steps; i++) { const x = x0 - 120 + (x1 - x0 + 240) * i / steps; const ph = (x - x0) / per * Math.PI; pts.push([x, yc - amp * Math.cos(ph)]); }
+    const d = "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L");
+    const mk = (attrs) => { const e = document.createElementNS(NS, "path"); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+    const dots = mk({ d, fill: "none", stroke: "var(--muted)", "stroke-width": 3, "stroke-dasharray": "2 12", "stroke-linecap": "round", opacity: 0.55 });
+    const prog = mk({ d, fill: "none", stroke: "var(--acc)", "stroke-width": 7, "stroke-linecap": "round" });
+    const L = prog.getTotalLength(); prog.style.strokeDasharray = L; prog.style.strokeDashoffset = L;
+    tl.fromTo(dots, { opacity: 0 }, { opacity: 0.55, duration: 0.4 }, 0);
+    // arc length to each node
+    const lenAt = (xn) => { let acc = 0; for (let i = 1; i < pts.length; i++) { if (pts[i][0] > xn) return acc; acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); } return acc; };
+    nodes.forEach((nd, i) => {
+      const x = x0 + per * i, y = yc - amp * Math.cos(i * Math.PI), up = i % 2 === 0;
+      const c = document.createElementNS(NS, "circle"); c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", 14); c.setAttribute("fill", "var(--card)"); c.setAttribute("stroke", "var(--muted)"); c.setAttribute("stroke-width", 4); svg.appendChild(c);
+      const num = document.createElementNS(NS, "text"); num.setAttribute("x", x); num.setAttribute("y", up ? y - 96 : y + 66); num.setAttribute("class", "wn"); num.textContent = String(i + 1).padStart(2, "0"); svg.appendChild(num);
+      const lb = document.createElementNS(NS, "text"); lb.setAttribute("x", x); lb.setAttribute("y", up ? y - 48 : y + 112); lb.setAttribute("class", "wl"); lb.textContent = nd.label; svg.appendChild(lb);
+      const t = at(nd.at, 0.3 + i * 0.6);
+      tl.fromTo([c, num, lb], { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, Math.max(0, t - 0.25));
+      if (i <= (S.current ?? n - 1)) {
+        tl.to(prog, { strokeDashoffset: L - lenAt(x), duration: 0.5, ease: "power2.inOut" }, t);
+        tl.to(c, { attr: { r: 18, stroke: "var(--acc)", fill: "var(--acc)" }, duration: 0.25, ease: "back.out(2)" }, t + 0.4);
+        tl.call(() => lb.classList.add("on"), null, t + 0.4);
+      }
+    });
+    drift(null, 0.02);
+  }
+
+  else if (T === "split") {
+    // speaker in a rounded card on the left (FFmpeg/Resolve put the face under the hole), a graphic on the right.
+    // panel: list (default) | kinetic | cards | stat
+    const H = S.hole || { x: 110, y: 160, w: 840, h: 760 };
+    const bg = document.getElementById("bg"); bg.style.display = "block";
+    const R = 30, m = `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'><defs><mask id='m'><rect width='1920' height='1080' fill='white'/><rect x='${H.x}' y='${H.y}' width='${H.w}' height='${H.h}' rx='${R}' fill='black'/></mask></defs><rect width='1920' height='1080' fill='white' mask='url(#m)'/></svg>`)}")`;
+    bg.style.webkitMaskImage = m; bg.style.maskImage = m;
+    const ring = EL("div"); ring.id = "sp-ring"; Object.assign(ring.style, { left: (H.x - 2) + "px", top: (H.y - 2) + "px", width: (H.w + 4) + "px", height: (H.h + 4) + "px" });
+    tl.fromTo(ring, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.1);
+    if (S.chip) { const c = EL("div", "", `<span></span>${md(S.chip)}`); c.id = "sp-chip"; Object.assign(c.style, { left: (H.x + 28) + "px", top: (H.y + H.h - 92) + "px" });
+      tl.fromTo(c, { opacity: 0, y: 14, filter: "blur(8px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, at(S.chip_at, 0.5)); }
+    const panel = S.panel || "list";
+    const p = EL("div", panel === "list" ? "card" : ""); p.id = "sp-panel"; p.classList.add("pn-" + panel);
+    tl.fromTo(p, { opacity: 0, x: 70, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.6, ease: "expo.out" }, 0.05);
+    if (S.title) { const t = EL("div", "", md(S.title), p); t.id = "sp-t"; rise(t, 0.25); }
+    if (panel === "list") {
+      (S.items || []).forEach((it, i) => { const e = EL("div", "it", `<span class="mk${it.bad ? " bad" : ""}">${it.bad ? CROSS : CHECK}</span><span>${md(it.text)}${it.sub ? `<span class="sub">${it.sub}</span>` : ""}</span>`, p);
+        const t = at(it.at, 0.8 + i * 0.5); rise(e, t, { from: { y: 12, filter: "blur(8px)" }, to: { duration: 0.4 } });
+        tl.fromTo(e.querySelector(".mk"), { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, t + 0.05); });
+    } else if (panel === "kinetic") {
+      const k = EL("div", "", "", p); k.id = "sp-k";
+      const words = S.words || []; k.style.fontSize = (S.size || (words.length <= 4 ? 112 : words.length <= 8 ? 92 : 74)) + "px";
+      words.forEach((w, i) => { const sp = EL("span", "kw", `<span>${w.w}</span>`, k); if (w.acc) sp.style.color = "var(--acc)";
+        if (w.br) EL("div", "", "", k).style.flexBasis = "100%";
+        const t = at(w.at, 0.2 + i * 0.16);
+        if (S.theme === "cream") tl.fromTo(sp.firstChild, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: "power4.out" }, t);
+        else tl.fromTo(sp, { opacity: 0, filter: "blur(14px)", y: 10 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.42, ease: "expo.out" }, t); });
+      if (S.underline !== false) { const u = EL("div", "", "", p); u.id = "sp-ul"; tl.fromTo(u, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, at(S.underline_at, (words.length ? at(words[words.length - 1].at, 1) : 1) + 0.25)); }
+    } else if (panel === "cards") {
+      const g = EL("div", "", "", p); g.id = "sp-cards";
+      (S.items || []).forEach((it, i) => { const c = EL("div", "sc card" + (it.state === "dim" ? " dim" : ""), `<div class="icon">${ICON(it.icon)}</div><div class="lb">${md(it.label)}</div>`, g);
+        const t = at(it.at, 0.5 + i * 0.3);
+        tl.fromTo(c, { opacity: 0, scale: 0.85, y: 24, filter: "blur(10px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: 0.5, ease: "back.out(1.5)" }, t);
+        if (it.state === "check") { const b = EL("div", "badge", CHECK, c); tl.fromTo(b, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.2)" }, at(it.state_at, t + 0.35)); }
+        if (it.state === "cross") { const x = EL("div", "x", "", c); tl.fromTo(x, { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power2.out" }, at(it.state_at, t + 0.45)); } });
+    } else if (panel === "stat") {
+      const v = EL("div", "", "", p); v.id = "sp-v"; const st = { n: +(S.from || 0) }, dec = +(S.decimals || 0);
+      const fmt = () => { v.textContent = (S.prefix || "") + st.n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (S.suffix || ""); };
+      rise(v, at(S.at, 0.3), { from: { scale: 0.9 } }); tl.fromTo(st, { n: +(S.from || 0) }, { n: +S.value, duration: +(S.count_dur || 1.1), ease: "power3.out", onUpdate: fmt }, at(S.at, 0.3)); tl.call(fmt, null, 0);
+      if (S.label) { const l = EL("div", "", md(S.label), p); l.id = "sp-l"; rise(l, at(S.label_at, at(S.at, 0.3) + 0.5)); }
+    }
+  }
+
+  else if (T === "pill") {
+    const w = EL("div", S.style === "tag" ? "tag" : ""); w.id = "pill";
+    const tx = EL("span", "tx", md(S.text) + (S.arrow ? ARROW_DOWN : ""), w);
+    if (S.y != null) { w.style.bottom = "auto"; w.style.top = S.y + "px"; }
+    rise(tx, at(S.at, 0.05), { from: { y: 16, filter: "blur(10px)" } });
+    if (S.arrow) tl.fromTo(tx.querySelector("svg"), { y: -6 }, { y: 6, duration: 0.5, ease: "sine.inOut", repeat: Math.max(1, Math.floor((DUR - 1) / 0.5)), yoyo: true }, 0.5);
+    tl.to(tx, { opacity: 0, filter: "blur(10px)", duration: 0.22, ease: "power2.in" }, DUR - 0.25);
+  }
+
+  else if (T === "lowerline") {
+    const w = EL("div"); w.id = "ll"; const Y = S.y || 870;
+    const f = EL("div", "", "", w); f.id = "llfade"; tl.fromTo(f, { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0);
+    const line = EL("div", "", "", w); line.id = "llline"; line.style.top = Y + "px";
+    tl.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 0.02);
+    const items = S.items || [], n = items.length, x0 = 160, x1 = 1760;
+    items.forEach((it, i) => { const x = n === 1 ? 960 : x0 + (x1 - x0) * i / (n - 1);
+      const d = EL("div", "lld", "", w); d.style.left = x + "px"; d.style.top = Y + "px";
+      const l = EL("div", "lll", md(it.text), w); l.style.left = x + "px"; l.style.top = (Y + 34) + "px";
+      const t = at(it.at, 0.4 + i * 0.6);
+      tl.fromTo(d, { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.4)" }, Math.max(0, t - 0.1));
+      tl.fromTo(l, { opacity: 0, filter: "blur(10px)", y: 10 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.42, ease: "expo.out" }, t); });
+    tl.to(w, { opacity: 0, duration: 0.25, ease: "power2.in" }, DUR - 0.28);
+  }
+
+  else if (T === "namecard") {
+    const c = EL("div", "", `<div class="av">${ICON(S.icon || "user") || CHECK}</div><div><div class="nm">${md(S.name)}</div>${S.role ? `<div class="rl">${S.role}</div>` : ""}</div>`); c.id = "nc";
+    tl.fromTo(c, { opacity: 0, x: -40, filter: "blur(10px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 0.55, ease: "expo.out" }, at(S.at, 0.05));
+    tl.fromTo(c.querySelector(".av"), { scale: 0 }, { scale: 1, duration: 0.35, ease: "back.out(2)" }, at(S.at, 0.05) + 0.15);
+    tl.to(c, { opacity: 0, x: -30, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, DUR - 0.28);
+  }
+
+  else if (T === "intro") {
+    const glow = EL("div"); glow.id = "in-glow";
+    const box = EL("div", "center");
+    const lg = EL("div", "", LOGO(), box); lg.id = "in-logo";
+    const ti = EL("div", "", "", box); ti.id = "in-t";
+    String(S.title || "").split(/\s+/).forEach((w) => { const acc = /^\*.*\*$/.test(w); const s = EL("span", "kw" + (acc ? " acc" : ""), `<span>${w.replace(/\*/g, "")}</span>`, ti); s.style.marginRight = "0.24em"; s.style.fontSize = "inherit"; if (acc) s.style.color = "var(--acc)"; });
+    const su = S.sub ? EL("div", "", md(S.sub), box) : null; if (su) su.id = "in-s";
+    const LAND = at(S.land, 1.1);            // riser builds 0 -> LAND, hit on LAND
+    tl.fromTo(glow, { scale: 0.2, opacity: 0 }, { scale: 1.2, opacity: 1, duration: LAND, ease: "power2.in" }, 0);
+    tl.to(glow, { scale: 1, opacity: 0.7, duration: 0.8, ease: "expo.out" }, LAND);
+    const spokes = lg.querySelectorAll(".spk");
+    if (spokes.length) { spokes.forEach((s) => { const L = 40; s.style.strokeDasharray = L; });
+      tl.fromTo(spokes, { strokeDashoffset: 40, opacity: 0 }, { strokeDashoffset: 0, opacity: 1, duration: 0.5, ease: "expo.out", stagger: 0.035 }, LAND - 0.55); }
+    [0, 0.12].forEach((d, k) => { const r = EL("div", "in-ring", "", lg); tl.fromTo(r, { scale: 0.3, opacity: 0.7 }, { scale: 3.2 + k, opacity: 0, duration: 0.9, ease: "expo.out" }, LAND + d); });
+    tl.fromTo(lg, { scale: 0.3, rotate: -90 }, { scale: 1, rotate: 0, duration: 0.9, ease: "expo.out" }, LAND - 0.6);
+    tl.to(lg, { scale: 1.12, duration: 0.12, ease: "power2.out" }, LAND).to(lg, { scale: 1, duration: 0.5, ease: "elastic.out(1,0.5)" }, LAND + 0.12);
+    ti.querySelectorAll(".kw").forEach((w, i) => { if (S.theme === "cream") tl.fromTo(w.firstChild, { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: "power4.out" }, LAND + 0.15 + i * 0.09);
+      else tl.fromTo(w, { opacity: 0, filter: "blur(16px)", y: 14 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.5, ease: "expo.out" }, LAND + 0.15 + i * 0.09); });
+    if (su) rise(su, LAND + 0.5 + ti.querySelectorAll(".kw").length * 0.09);
+    drift(null, 0.05);
+    // exit: zoom-through into the next shot
+    tl.to("#sc", { scale: 1.35, opacity: 0, filter: "blur(18px)", duration: 0.35, ease: "power3.in" }, DUR - 0.38);
+  }
+
+  tl.to({}, { duration: 0.01 }, DUR - 0.01);
+  window.__timelines["scene"] = tl;
+  tl.seek(0);
+})();
+</script>
+</body>
+</html>

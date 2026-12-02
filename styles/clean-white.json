@@ -1,0 +1,28 @@
+{
+ "name": "clean-white",
+ "description": "Bright, clean tech-explainer look: white to ice-blue background, Helvetica-like sans, coral keyword accent, blur-in words synced to the voice. Default for tutorials, AI/tech topics and bright rooms.",
+ "learned_from": ["built-in (measured from tech-explainer YouTube videos, 2026)"],
+ "theme": "white",
+ "vars": {"--acc": "#D97757", "--acc2": "#3B82F6", "--ok": "#22A06B"},
+ "palette": ["#FFFFFF", "#E8F4FB", "#1E3A44", "#D97757", "#3B82F6", "#22A06B"],
+ "typography": {
+  "display_font": "Inter Medium (Helvetica Neue look)", "body_font": "Inter", "weights": "500 headlines, 600 labels",
+  "case": "sentence case", "tracking": "-0.03em on headlines, +0.22em on small caps labels",
+  "sizes_px_1080p": {"hero": 140, "headline": 96, "card_label": 44, "caption": 72, "small_label": 26}
+ },
+ "motion": {
+  "entrance": "blur 12-20px -> 0, opacity 0 -> 1, y +22-30px -> 0 in 0.30-0.45 s, expo.out",
+  "stagger_s": 0.06, "list_sync": "items land on their spoken words, 0.08 s early",
+  "hold": "landed elements stay still; whole layout drifts 1.00 -> 1.035 scale over the beat (sine.inOut)",
+  "exit": "none (next shot cuts in); overlays on the face blur-out in 0.2-0.25 s",
+  "camera": "static wide shot with graphics over it; occasional slow push-ins 1.06-1.10"
+ },
+ "transitions": "hard cuts between graphics, short 8-frame dissolve into/out of the face, face card grows to full screen",
+ "graphics": ["kinetic", "title", "cards", "split", "prompt", "stat", "lowerline", "compare"],
+ "pacing": {"face_max": 0.30, "side_min": 0.15, "graphics_min": 0.45, "max_still": 2.5, "max_run": 5},
+ "captions": {"on": true, "mode": "reveal", "font": "Inter SemiBold", "size": 72, "color": "#FFFFFF", "accent": "#D97757",
+              "uppercase": false, "max_words": 4, "max_chars": 26, "margin_v": 105},
+ "sound": {"music": "none or a very low lo-fi bed", "sfx_density": "one soft sound per graphic entrance, clicks on list items",
+           "sfx_map": {}},
+ "speech_wpm": 220
+}

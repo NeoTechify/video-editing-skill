@@ -1,0 +1,31 @@
+# personal settings
+config.json
+
+# media and working files never belong in the repo
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.m4v
+*.avi
+projects/
+**/preview/
+**/export/
+**/raw/
+**/reference/
+
+# build / caches
+node_modules/
+templates/remotion/out/
+templates/hyperframes/scene/renders/
+templates/hyperframes/scene/.hyperframes/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# optional downloaded fonts (fetched by setup/install.py --fonts ...)
+assets/fonts/extra/
+
+# YOUR preferences and learned styles stay on your machine (scripts/prefs.py)
+user/

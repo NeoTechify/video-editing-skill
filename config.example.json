@@ -1,0 +1,21 @@
+{
+ "_about": "Copy to config.json (git-ignored) to set your defaults. The agent reads config.json first, else this file.",
+ "default_style": "clean-white",
+ "platforms": ["youtube"],
+ "preview_first": false,
+ "language": null,
+ "whisper_model": "small",
+ "voice_preset": "energetic",
+ "loudness_lufs": -14,
+ "captions": {"on": true, "mode": "reveal"},
+ "brand": {
+  "name": null,
+  "logo": null,
+  "colors": {"--acc": null},
+  "fonts": [],
+  "intro": true,
+  "outro_cta": "Subscribe for more"
+ },
+ "music": null,
+ "hyperframes": {"package": "hyperframes@latest", "workers": null}
+}

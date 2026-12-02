@@ -1,0 +1,28 @@
+{
+ "name": "dark-cinematic",
+ "description": "Warm near-black, coral glow rising from the bottom, serif headings, chapter lists and icon cards; slow smooth push-ins on the speaker. For storytelling, night/warm rooms, premium or 'behind the scenes' topics.",
+ "learned_from": ["built-in (measured from creator tutorials with a cinematic dark look, 2026)"],
+ "theme": "dark",
+ "vars": {"--acc": "#D97757"},
+ "palette": ["#141210", "#1F1C1A", "#211E1C", "#EEEAE5", "#8C857E", "#D97757"],
+ "typography": {
+  "display_font": "Source Serif 4 (UI-serif look)", "body_font": "Inter", "weights": "400 serif headings, 600 sans labels",
+  "case": "sentence case; small labels in caps with 0.22em tracking", "tracking": "-0.01em serif, -0.02em sans",
+  "sizes_px_1080p": {"hero": 132, "headline": 88, "card_label": 42, "caption": 68, "small_label": 26}
+ },
+ "motion": {
+  "entrance": "fade + blur + small rise 0.4-0.5 s, expo.out; icon cards and badges pop with back.out(1.5-2.2)",
+  "stagger_s": 0.18, "list_sync": "chapter rows ~0.2 s apart or on their spoken words",
+  "hold": "very slow drift; soft coral glow breathes",
+  "exit": "mostly hard cuts",
+  "camera": "slow smooth push-ins (1.00 -> 1.08-1.12) whenever an intriguing point is made"
+ },
+ "transitions": "hard cuts; a 3D tilted push only at the opening",
+ "graphics": ["intro", "agenda", "cards", "prompt", "stat", "pill", "namecard", "split"],
+ "pacing": {"face_max": 0.40, "side_min": 0.10, "graphics_min": 0.40, "max_still": 3.0, "max_run": 4},
+ "captions": {"on": true, "mode": "static", "font": "Inter SemiBold", "size": 64, "color": "#FFFFFF", "accent": "#D97757",
+              "uppercase": false, "max_words": 5, "max_chars": 30, "margin_v": 95},
+ "sound": {"music": "warm cinematic / ambient bed, ducked well under the voice", "sfx_density": "a short sound on almost every graphic start",
+           "sfx_map": {"whoosh": "whoosh_big", "hit": "boom"}},
+ "speech_wpm": 205
+}

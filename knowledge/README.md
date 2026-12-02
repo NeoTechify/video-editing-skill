@@ -1,0 +1,26 @@
+# Knowledge index
+
+Read only what the current decision needs. A learned style profile (`styles/*.json`) overrides these defaults.
+
+| guide | read when |
+|---|---|
+| [pacing-and-face-time.md](pacing-and-face-time.md) | **always**, before writing a plan |
+| [edit-plan.md](edit-plan.md) | **always**: every plan field and scene type |
+| [video-types.md](video-types.md) | classifying the footage |
+| [hooks-and-retention.md](hooks-and-retention.md) | the first 10 seconds, structure, what you may cut |
+| [typography.md](typography.md) | fonts, sizes, hierarchy, alignment, spacing, highlighting words, themes |
+| [kinetic-text.md](kinetic-text.md) | kinetic typography, text entrances, animated captions |
+| [motion-principles.md](motion-principles.md) | timing, easing, stagger, pacing of animation |
+| [composition.md](composition.md) | framing, grid, balance, layout patterns |
+| [infographics.md](infographics.md) | numbers, charts, diagrams, data visualisation |
+| [shapes-icons.md](shapes-icons.md) | shapes, geometric elements, icons, illustration |
+| [2d-3d-and-camera.md](2d-3d-and-camera.md) | 2D/3D techniques, camera moves inside graphics |
+| [editing-cuts.md](editing-cuts.md) | rough cut, jump cuts, punch in/out, reframing, speed ramps, slow motion |
+| [broll-and-layouts.md](broll-and-layouts.md) | b-roll choice and placement, split screen, picture-in-picture |
+| [transitions.md](transitions.md) | scene transitions |
+| [screen-and-presentation.md](screen-and-presentation.md) | screen recordings, tutorials, slides |
+| [sound-design.md](sound-design.md) | voice enhancement, SFX choice/trim/stitch, music + ducking, loudness |
+| [color-grade.md](color-grade.md) | correcting / grading the camera footage |
+| [formats-and-safe-zones.md](formats-and-safe-zones.md) | 16:9 / 9:16 / 1:1 exports, platform specs, safe zones |
+| [quality-checklist.md](quality-checklist.md) | before handing over |
+| [thumbnails-and-titles.md](thumbnails-and-titles.md) | when asked for thumbnails, titles, chapters |

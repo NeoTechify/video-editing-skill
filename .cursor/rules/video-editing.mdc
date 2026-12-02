@@ -1,0 +1,7 @@
+---
+description: Video editing skill - use when the user asks to edit a video, add motion graphics, captions, sound effects, or make shorts
+alwaysApply: false
+---
+
+Read `AGENTS.md`, then follow `SKILL.md` step by step. Tools are in `scripts/`, rules in `knowledge/`,
+styles in `styles/`, sound effects in `sfx/` (see `sfx/sfx_catalog.json`).
