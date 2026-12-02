@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository is an **AI agent skill for editing videos** (works with Claude Code, Codex, Cursor, Antigravity,
+This repository is **NeoTechify Video Editor** (`neotechify-video-editor`), an **AI agent skill for editing videos** (works with Claude Code, Codex, Cursor, Antigravity,
 Gemini CLI, Copilot agents and any agent that can read files and run shell commands).
 
 When the user asks you to edit a video, cut it, add motion graphics / animations / captions / sound effects,

@@ -1,4 +1,6 @@
-# Video Editing Skill for AI agents
+# NeoTechify Video Editor
+
+A video editing skill for AI agents (skill name: `neotechify-video-editor`).
 
 Give your AI agent a raw video. Get back a finished, professionally edited video.
 
@@ -35,11 +37,15 @@ You need Python 3.9+ and an agent. Everything else is checked and installed by t
 ### Claude Code
 
 ```bash
-git clone https://github.com/NeoTechify/video-editing-skill ~/.claude/skills/video-editing
+git clone https://github.com/NeoTechify/video-editing-skill ~/.claude/skills/neotechify-video-editor
 ```
 
-(Windows: `git clone https://github.com/NeoTechify/video-editing-skill "$env:USERPROFILE\.claude\skills\video-editing"`.)
+(Windows: `git clone https://github.com/NeoTechify/video-editing-skill "$env:USERPROFILE\.claude\skills\neotechify-video-editor"`.)
 Claude finds it through `SKILL.md`. Ask: *"Edit the video in D:\videos\my-project"*.
+
+**Already have another video-editing skill?** Nothing is overwritten (`git clone` stops if the folder exists), but
+two skills that both match "edit my video" can make the agent pick the other one. Call this one by name:
+*"Use neotechify-video-editor to edit ..."* or type `/neotechify-video-editor`.
 
 ### Codex, Cursor, Antigravity, Gemini CLI, Copilot and others
 
@@ -50,8 +56,8 @@ git clone https://github.com/NeoTechify/video-editing-skill
 ```
 
 These agents read `AGENTS.md` (Cursor also `.cursor/rules/`, Gemini/Antigravity also `GEMINI.md`), which points
-them to `SKILL.md`. If your agent does not pick it up on its own, say: *"Read SKILL.md in video-editing-skill and
-edit my video in ..."*.
+them to `SKILL.md`. If your agent does not pick it up on its own, say: *"Read SKILL.md in video-editing-skill (the
+neotechify-video-editor skill) and edit my video in ..."*.
 
 ### Tools (first run)
 

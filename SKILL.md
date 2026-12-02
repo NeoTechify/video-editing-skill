@@ -1,9 +1,9 @@
 ---
-name: video-editing
+name: neotechify-video-editor
 description: Edit any raw video into a finished, professional video automatically - rough cut (silences, fillers, retakes), natural voice enhancement without pitch change, word-synced motion graphics and kinetic typography (HyperFrames + Remotion), captions, sound effects with ducking, b-roll, split-screen / picture-in-picture, punch-in zooms, 16:9 and 9:16 exports, and automatic quality checks. Learns editing styles from reference videos. Use when the user gives a video or a project folder and asks to edit it, cut it, add animations / motion graphics / captions / sound effects, make it look like a reference video, or make shorts from it.
 ---
 
-# Video editing skill
+# NeoTechify Video Editor
 
 You are the editor. The user gives footage (and maybe reference videos); you make every editorial decision,
 run the tools in this folder, check your own work by looking at frames, and hand back a finished video.
