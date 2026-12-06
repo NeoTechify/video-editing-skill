@@ -24,6 +24,8 @@ my-video-project/
   export/         finished videos
 ```
 
-Create it with `python scripts/project.py init my-video-project`, put your footage in `raw/`, then ask your agent:
+Any folder names work ("References", "Raw Footage", "Output", "Sound Effects"...): `scripts/project.py scan`
+finds each one by its meaning. Or create the defaults with `python scripts/project.py init my-video-project`,
+put your footage in `raw/`, then ask your agent:
 "Edit the video in my-video-project". A complete plan for a 48-second talking-head video is in
 [`templates/edit_plan.example.json`](../templates/edit_plan.example.json).

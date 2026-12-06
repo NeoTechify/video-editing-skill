@@ -11,6 +11,11 @@ pipeline (transcript -> rough cut -> voice -> edit plan -> graphics -> captions 
 Quick facts for agents:
 - First run on a machine: `python setup/check.py`; if something is missing, `python setup/install.py` (dry run),
   show the user the list, then `python setup/install.py --yes` after their OK.
+- Asked to "install / set up" this skill from its GitHub link, or Python / Git missing: README "For AI agents asked
+  to install this skill" (`setup/bootstrap.ps1` / `setup/bootstrap.sh`; default target is Antigravity's global
+  skills folder `~/.gemini/config/skills/neotechify-video-editor`).
+- Project folder names are free ("References", "Raw Footage", "Output", "Sound Effects"...): `scripts/project.py scan`
+  maps them by meaning and saves the map in `project.json`; use those paths.
 - Before every edit: `python scripts/prefs.py show` - this user's saved rules, settings and style win over everything.
   Save their feedback automatically with `prefs.py` (corrections, likes, dislikes); it stays in `user/` (git-ignored).
 - All tools are in `scripts/` and print their usage when run without arguments.

@@ -50,11 +50,20 @@ and their default style (learned from their references). It lives in `SKILL_DIR/
    and after their OK run it with `--yes`. It skips what is already installed. Windows: winget, macOS: Homebrew,
    Linux: apt/dnf/pacman. Non-Latin captions (Bangla, Hindi, Arabic): add `--fonts bengali` (etc.).
 3. Re-run `check.py` until it says `READY`. A new shell may be needed after installs (PATH).
+4. No Python, no Git, or the skill not installed yet (the user pasted the GitHub link and said "install / set up
+   this")? Follow README "For AI agents asked to install this skill": `setup/bootstrap.ps1` (Windows) or
+   `setup/bootstrap.sh` installs Git and Python, puts the skill in Antigravity's global skills folder
+   (`~/.gemini/config/skills/neotechify-video-editor`; Claude Code: `NEO_SCOPE=claude`) and then runs the steps above.
 
 ## 1. Inputs: project folder or files in the chat
 
 The user gives footage and (optionally) reference videos in one of two ways - accept both, and any mix:
-- **A folder.** Run `python SKILL_DIR/scripts/project.py scan PROJECT`: it creates any missing sub-folder and lists every file.
+- **A folder.** Run `python SKILL_DIR/scripts/project.py scan PROJECT`. **Folder names are the user's choice**
+  ("References", "ref", "Raw Footage", "Prev", "Output", "Final", "Sound Effects", "SFX", "Music"...): `scan` maps
+  every sub-folder to its role by its meaning, prints the map and saves it in `project.json` -> `folders`. From then
+  on use those real paths; the names in the table below are only the defaults for roles that had no folder.
+  A folder it marks UNSURE, or files lying loose in the project folder: look at what is inside (length, a frame,
+  the name) and decide; ask the user only if you still cannot tell. Never rename or move the user's folders.
 - **Files in the chat** (attached, dragged in, or paths typed). Ask which are references and which are raw footage only
   if it is not obvious from what they said. Make a project folder next to the raw footage (or where the user says)
   and **copy** the raw files into `raw/` and the references into `reference/` (copy, never move or edit the
@@ -66,6 +75,8 @@ The user gives footage and (optionally) reference videos in one of two ways - ac
 | `raw/` | footage to edit: talking head, screen recordings, b-roll, images, logo, music |
 | `preview/` | everything you produce while working (one sub-folder per video: `preview/<name>/`) |
 | `export/` | finished videos only |
+| `sfx/` (optional) | the user's own sound effects: run `python SKILL_DIR/scripts/sfx.py import PROJECT/<that folder>` once, then listen and replace each `TODO` in `SKILL_DIR/user/sfx/sfx_catalog.json` with when to use it, its mood and volume. They join the built-in sounds and win over them when the user prefers them. |
+| `music/` (optional) | background music the user wants (duck it under the voice, `knowledge/sound-design.md`) |
 
 **Only audio, no video** (faceless channel, narration, podcast, voice note): that is fine, build the whole video
 from the voice. Follow `knowledge/voice-only-videos.md`: `scripts/audio_to_video.py` turns the audio into a
@@ -93,7 +104,8 @@ The engine applies this order itself (`style_of` in `scripts/engine.py`): baseli
 
 1. **Cost check first.** `python SKILL_DIR/scripts/reference.py estimate PROJECT/reference [more files...]`.
    It prints minutes to analyse, processing time and roughly how many tokens you will spend reading the images.
-   - 1-5 videos and under ~250k tokens: tell the user in one line ("3 videos, about 20 min and ~200k tokens") and go on.
+   - 1-5 videos and under ~250k tokens: show the user the estimate's lines (one per video plus the total) and say in
+     one line what it means ("3 videos, about 20 min and ~200k tokens of your usage") and go on.
    - **More than 5 videos, or more than ~250k tokens: tell the user before starting**, in their language, that every
      extra video costs more time and tokens, and offer: (a) use the 3-5 most typical videos, (b) read only the
      first 2 minutes of each (`--max-seconds 120`), (c) all of them anyway. Wait for their choice.
