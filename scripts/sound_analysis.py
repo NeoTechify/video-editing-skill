@@ -21,7 +21,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import SFX_CATALOG, SFX_DIR, arg, load, need, save  # noqa: E402
+from common import SFX_DIR, USER_SFX_DIR, arg, load, need, save  # noqa: E402
 
 SR, N, HOP = 22050, 1024, 256
 FPS_A = SR / HOP                          # analysis frames per second (~86)
@@ -72,11 +72,11 @@ def shape(exc):
 
 
 def catalog_profiles():
+    """built-in + the user's own sounds (user/sfx), so 'closest' can also name a sound from their pack."""
     out = {}
-    if not os.path.exists(SFX_CATALOG):
-        return out
-    for s in load(SFX_CATALOG)["sounds"]:
-        f = os.path.join(SFX_DIR, s["file"])
+    import sfx as sfxlib
+    for s in sfxlib.catalog()["sounds"]:
+        f = os.path.join(USER_SFX_DIR if s.get("user") else SFX_DIR, s["file"])
         if os.path.exists(f):
             x = decode(f)
             if len(x):

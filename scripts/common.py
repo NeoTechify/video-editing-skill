@@ -16,6 +16,39 @@ ICONS_DIR = os.path.join(ROOT, "assets", "icons")
 HF_TEMPLATE = os.path.join(ROOT, "templates", "hyperframes", "scene")
 REMOTION_TEMPLATE = os.path.join(ROOT, "templates", "remotion")
 PROJECT_DIRS = ("reference", "raw", "preview", "export")
+USER_DIR = os.path.join(ROOT, "user")                    # this user's own data (git-ignored, survives git pull)
+USER_SFX_DIR = os.path.join(USER_DIR, "sfx")             # sound effects the user added (their own packs)
+USER_SFX_CATALOG = os.path.join(USER_SFX_DIR, "sfx_catalog.json")
+
+# Folder names are free: people write "references", "Ref", "Raw Footage", "output", "Sound Effects", "SFX"...
+# role_of() maps any such name to its role. Checked in this order; first match wins.
+FOLDER_ROLES = (
+    ("reference", ("reference", "references", "ref", "refs", "style", "styles", "inspiration", "inspo", "example",
+                   "examples", "sample", "samples", "like", "liked", "copy")),
+    ("sfx", ("sfx", "soundeffect", "soundeffects", "sound", "sounds", "soundfx", "fx", "audiofx", "effects", "whoosh")),
+    ("music", ("music", "bgm", "backgroundmusic", "song", "songs", "track", "tracks", "beat", "beats")),
+    ("export", ("export", "exports", "output", "outputs", "out", "final", "finals", "render", "renders", "rendered",
+                "done", "finished", "deliver", "delivery", "result", "results", "edited")),
+    ("preview", ("preview", "previews", "prev", "work", "working", "temp", "tmp", "draft", "drafts", "cache", "wip")),
+    ("raw", ("raw", "raws", "footage", "footages", "input", "inputs", "source", "sources", "src", "video", "videos",
+             "clip", "clips", "recording", "recordings", "rec", "camera", "cam", "original", "originals", "unedited",
+             "rawfootage", "rawvideo", "rawvideos", "media", "assets", "broll")),
+)
+
+
+def role_of(name):
+    """the role of a project sub-folder from its name, whatever the user called it; None if it is not clear."""
+    n = re.sub(r"[^a-z0-9]", "", name.lower())
+    if not n:
+        return None
+    for role, words in FOLDER_ROLES:                     # exact match first ("raw", "Sound Effects", "out")
+        if n in words:
+            return role
+    for role, words in FOLDER_ROLES:                     # then a name that starts or ends with a keyword
+        for w in words:                                  #   ("rawfootage2", "myreferences", "final_export")
+            if len(w) >= 3 and (n.startswith(w) or n.endswith(w)):
+                return role
+    return None
 for _s in (sys.stdout, sys.stderr):      # Bangla / Hindi / emoji text must print on a Windows console too
     try:
         _s.reconfigure(encoding="utf-8", errors="replace")

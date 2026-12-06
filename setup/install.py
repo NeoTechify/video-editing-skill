@@ -95,6 +95,22 @@ def get_fonts(which):
         print("   font:", name)
 
 
+def refresh_path():
+    """Windows: re-read PATH from the registry so programs winget just installed are found by the check below."""
+    if OS != "Windows":
+        return
+    try:
+        import winreg
+        parts = []
+        for root, key in ((winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+                          (winreg.HKEY_CURRENT_USER, "Environment")):
+            with winreg.OpenKey(root, key) as k:
+                parts.append(os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]))
+        os.environ["PATH"] = os.pathsep.join(parts + [os.environ.get("PATH", "")])
+    except Exception:
+        pass
+
+
 def run(cmd):
     if cmd and cmd[0] in ("npx", "npm"):
         cmd = [shutil.which(cmd[0]) or cmd[0]] + cmd[1:]
@@ -126,6 +142,8 @@ def main():
             print("   !!", e); rc = 1
         if rc:
             failed.append(name)
+        refresh_path()                            # e.g. Node.js just installed -> npx is found by the next step
+    refresh_path()
     print("\nnew terminal may be needed for PATH changes (Windows: open a new shell).")
     subprocess.run([sys.executable, os.path.join(HERE, "check.py")])
     if failed:

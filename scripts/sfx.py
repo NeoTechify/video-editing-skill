@@ -8,32 +8,64 @@ usage:
                                                                    #   stitches a short one with crossfades
   python scripts/sfx.py stitch ID ID [ID ...] OUT.wav [--crossfade 0.08]   # join sounds into one longer sound
   python scripts/sfx.py add FILE --category pop --tags "ui,soft" --use "cards appearing" [--license CC0] [--source URL]
+  python scripts/sfx.py import FOLDER [--license "mine"]           # the user's own sound pack (any folder name, any
+                                                                   #   sub-folders): copied into user/sfx, kind guessed
+                                                                   #   from the file / folder name; then describe each
   python scripts/sfx.py catalog                                    # re-measure durations / add files missing from the catalog
+
+The user's own sounds live in user/sfx/ with their own user/sfx/sfx_catalog.json (git-ignored, so `git pull`
+never touches them). Every command here sees built-in and user sounds together; a user sound with the same id wins.
   python scripts/sfx.py duck VOICE MUSIC OUT.wav [--music-db -20] [--duck-db 10]   # music bed that dips under speech
 
 In edit_plan.json a beat's "sfx" entries are [ID, offset_or_keyword, volume] or
 {"id": ID, "at": offset, "vol": 0.4, "trim": [start, dur], "fit": DUR}; the engine trims / fits on the fly.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import AUDIO_EXT, SFX_CATALOG, SFX_DIR, arg, duration, load, need, save  # noqa: E402
+from common import AUDIO_EXT, SFX_CATALOG, SFX_DIR, USER_SFX_CATALOG, USER_SFX_DIR, arg, duration, load, need, save  # noqa: E402
+
+KIND_WORDS = (   # guess a sound's category from its file / folder name (first match wins)
+    ("whoosh", ("whoosh", "swoosh", "swish", "swipe", "woosh", "transition", "pass", "fly")),
+    ("riser", ("riser", "rise", "build", "uplifter", "sweep")),
+    ("impact", ("impact", "hit", "boom", "slam", "thud", "punch", "drop", "bass", "kick")),
+    ("pop", ("pop", "bubble", "blip", "bloop")),
+    ("click", ("click", "tap", "mouse", "key", "type", "typing", "keyboard", "tick")),
+    ("ding", ("ding", "bell", "chime", "notify", "notification", "success", "correct", "coin")),
+    ("glitch", ("glitch", "error", "wrong", "buzz", "static", "digital")),
+    ("camera", ("camera", "shutter", "snap", "photo")),
+)
+
+
+def _builtin():
+    return load(SFX_CATALOG) if os.path.exists(SFX_CATALOG) else {"version": 1, "sounds": []}
+
+
+def _user():
+    return load(USER_SFX_CATALOG) if os.path.exists(USER_SFX_CATALOG) else {"version": 1, "sounds": []}
 
 
 def catalog():
-    return load(SFX_CATALOG) if os.path.exists(SFX_CATALOG) else {"version": 1, "sounds": []}
+    """built-in + the user's own sounds in one list (a user sound with the same id replaces the built-in one)."""
+    cat = _builtin()
+    user = _user()["sounds"]
+    ids = {s["id"] for s in user}
+    cat["sounds"] = [s for s in cat["sounds"] if s["id"] not in ids] + [dict(s, user=True) for s in user]
+    return cat
 
 
 def path_of(sid):
     for s in catalog()["sounds"]:
         if s["id"] == sid:
-            return os.path.join(SFX_DIR, s["file"])
-    p = os.path.join(SFX_DIR, sid)               # a relative file path also works
-    if os.path.exists(p):
-        return p
+            return os.path.join(USER_SFX_DIR if s.get("user") else SFX_DIR, s["file"])
+    for base in (USER_SFX_DIR, SFX_DIR):          # a relative file path also works
+        p = os.path.join(base, sid)
+        if os.path.exists(p):
+            return p
     sys.exit(f"!! unknown sound '{sid}'. See: python scripts/sfx.py list")
 
 
@@ -90,22 +122,61 @@ def fit(sid, dur, out):
     return out
 
 
-def add(file, category, tags, use, lic="unknown", source=""):
-    cat = catalog()
-    sid = os.path.splitext(os.path.basename(file))[0].lower().replace(" ", "_").replace("-", "_")
-    dst_dir = os.path.join(SFX_DIR, category); os.makedirs(dst_dir, exist_ok=True)
-    dst = os.path.join(dst_dir, os.path.basename(file).replace(" ", "_"))
+def guess_kind(path):
+    n = re.sub(r"[^a-z]", " ", path.lower())
+    for k, words in KIND_WORDS:
+        if any(w in n for w in words):
+            return k
+    return "misc"
+
+
+def add(file, category, tags, use, lic="unknown", source="", quiet=False):
+    """copy one sound into user/sfx/<category>/ and describe it in the user's catalog (never in the built-in one)."""
+    cat = _user()
+    sid = re.sub(r"[^a-z0-9_]", "_", os.path.splitext(os.path.basename(file))[0].lower()).strip("_") or "sound"
+    known = {s["id"] for s in cat["sounds"] if s.get("source") != file}
+    base, n = sid, 2
+    while sid in known:                           # two packs with "whoosh.wav": whoosh, whoosh_2
+        sid, n = f"{base}_{n}", n + 1
+    dst_dir = os.path.join(USER_SFX_DIR, category); os.makedirs(dst_dir, exist_ok=True)
+    dst = os.path.join(dst_dir, sid + os.path.splitext(file)[1].lower())
     shutil.copy(file, dst)
     cat["sounds"] = [s for s in cat["sounds"] if s["id"] != sid]
-    cat["sounds"].append({"id": sid, "file": os.path.relpath(dst, SFX_DIR).replace("\\", "/"), "category": category,
+    cat["sounds"].append({"id": sid, "file": os.path.relpath(dst, USER_SFX_DIR).replace("\\", "/"), "category": category,
                           "duration": round(duration(dst), 3), "tags": [t.strip() for t in tags.split(",") if t.strip()],
-                          "mood": "", "use": use, "avoid": "", "vol": 0.4, "license": lic, "source": source})
-    save(cat, SFX_CATALOG)
-    print("added", sid, "->", dst)
+                          "mood": "", "use": use, "avoid": "", "vol": 0.4, "license": lic, "source": source or file})
+    os.makedirs(USER_SFX_DIR, exist_ok=True)
+    save(cat, USER_SFX_CATALOG)
+    if not quiet:
+        print("added", sid, "->", dst)
+    return sid
+
+
+def import_folder(folder, lic="the user's own"):
+    """every sound file in FOLDER (and its sub-folders) -> user/sfx, kind guessed from the file and folder names."""
+    if not os.path.isdir(folder):
+        sys.exit(f"!! not a folder: {folder}")
+    n, done = 0, {s.get("source") for s in _user()["sounds"]}
+    for root, _, files in os.walk(folder):
+        for f in sorted(files):
+            if not f.lower().endswith(AUDIO_EXT) or f.startswith("."):
+                continue
+            p = os.path.join(root, f)
+            if p in done:                         # imported before: keep the description already written
+                print(f"  (already imported) {os.path.relpath(p, folder)}")
+                continue
+            k = guess_kind(os.path.relpath(p, folder))
+            sid = add(p, k, "user", "TODO: describe when to use (listen to it first)", lic, p, quiet=True)
+            print(f"  {k:<8} {sid:<28} <- {os.path.relpath(p, folder)}")
+            n += 1
+    print(f"{n} sound(s) imported into {USER_SFX_DIR}")
+    if n:
+        print("Now listen to / look at each one and replace every 'TODO' in user/sfx/sfx_catalog.json with when to use it,")
+        print("its mood and a volume, so they are chosen as carefully as the built-in sounds.")
 
 
 def rebuild():
-    cat = catalog(); known = {s["file"] for s in cat["sounds"]}
+    cat = _builtin(); known = {s["file"] for s in cat["sounds"]}
     for s in cat["sounds"]:
         p = os.path.join(SFX_DIR, s["file"])
         if os.path.exists(p):
@@ -155,6 +226,8 @@ if __name__ == "__main__":
         stitch(pos[:-1], pos[-1], float(arg(a, "--crossfade", 0.08)))
     elif c == "add":
         add(a[1], arg(a, "--category", "misc"), arg(a, "--tags", ""), arg(a, "--use", ""), arg(a, "--license", "unknown"), arg(a, "--source", ""))
+    elif c == "import":
+        import_folder(a[1], arg(a, "--license", "the user's own"))
     elif c == "catalog":
         rebuild()
     elif c == "duck":
