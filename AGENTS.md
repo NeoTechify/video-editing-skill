@@ -9,6 +9,9 @@ It tells you how to set up the tools, organise the project folder, learn a style
 pipeline (transcript -> rough cut -> voice -> edit plan -> graphics -> captions -> sound -> export -> QC).
 
 Quick facts for agents:
+- **Run every edit through the Director**: `python scripts/pipeline.py init W --raw RAW`, then `next` / do the card /
+  `done` until all 11 phases are closed. Announce each phase to the user before starting it. The final export is
+  locked until every phase is done or skipped with a measured reason (`knowledge/pipeline.md`).
 - First run on a machine: `python setup/check.py`; if something is missing, `python setup/install.py` (dry run),
   show the user the list, then `python setup/install.py --yes` after their OK.
 - Before every edit: `python scripts/prefs.py show` - this user's saved rules, settings and style win over everything.

@@ -11,6 +11,9 @@ with FFmpeg, Whisper, HyperFrames and Remotion, all running locally on your mach
 
 ## What it does
 
+- **A Director that never skips a step**: every edit runs as 11 phases (setup, rough cut, style, shot list, voice,
+  graphics, transitions, captions, sound, QA, export), one task at a time. Each phase is reviewed against proof
+  (measurements, frames) before the next starts, and the export stays locked until every phase is closed.
 - **Rough cut**: removes silences, filler words, stutters, repeated words and bad takes (word-level Whisper timestamps).
 - **Voice**: every sentence brought to one even level (no more loud and quiet parts), cleaner and more energetic, -14 LUFS, **without changing the pitch**; dragging sentences sped up and rushed ones slowed, one by one, pitch kept.
 - **Motion graphics placed on the words**: kinetic typography, titles, chapter lists, icon cards, comparisons,

@@ -10,6 +10,27 @@ run the tools in this folder, check your own work by looking at frames, and hand
 Ask only what you cannot decide (see step 1). Paths below are relative to this skill's folder (`SKILL_DIR`).
 Run scripts with `python SKILL_DIR/scripts/<name>.py` (use `python3` on macOS/Linux if `python` is missing).
 
+## The Director: run every edit through it
+
+Every edit runs as 11 phases, one task at a time, each closed by a review gate. Do not work from memory of the
+steps below; let the Director hand them out (`knowledge/pipeline.md`):
+
+```
+python SKILL_DIR/scripts/pipeline.py init W --raw RAW [--reference REF ...] [--platforms youtube,shorts] [--audio-only]
+python SKILL_DIR/scripts/pipeline.py next W                                  # the task card: goal, what to read, steps, checklist
+python SKILL_DIR/scripts/pipeline.py done W <phase> --evidence key=value ... # review gate: PASS -> next card, FAIL -> fix it
+```
+setup -> rough cut | style -> **shot list** -> voice -> graphics -> transitions -> captions | sfx -> QA -> export.
+- **Before each phase, tell the user what you are doing** ("Now doing step 5/11: voice and audio").
+- One phase, one goal; load the knowledge files and preferences its card lists, then check its checklist.
+- A phase closes only with proof (files, measurements, stills you looked at), or is skipped with a measured
+  reason (`pipeline.py skip`). The shot list, QA and export are never skipped; the voice only with its measured spread.
+- The phases marked `|` may run in parallel: one subagent per card if the harness has them, otherwise one after
+  the other. Never drop one.
+- A problem found later goes back to its phase: `pipeline.py reopen W <phase> --why "..."`.
+- The final `engine.py assemble` refuses to run while a phase is open (drafts and previews always work).
+The sections below are the detailed instructions each task card points to.
+
 ## Relevance first: use only what this video needs
 
 This folder describes many tools, graphic types, sounds, transitions and voice fixes. They are a **toolbox, not a
@@ -232,6 +253,7 @@ After saving, tell the user in one short line what you remembered. Save general 
 ## Map of this folder
 
 - `scripts/` - `prefs.py` (the user's preferences), `project.py`, `transcribe.py`, `roughcut.py`, `audio.py`, `sfx.py`, `reference.py`, `sound_analysis.py`,
+  `pipeline.py` (the Director: phases, review gates, export lock),
   `engine.py` (graphics + captions + assembly), `behind.py` (topic word behind the speaker), `reframe.py` (face, 9:16), `qc.py`, `gen_sfx.py`
 - `knowledge/` - editing and motion-design guides (read the ones the current decision needs; index in `knowledge/README.md`)
 - `styles/` - built-in baseline styles. `user/` - this user's preferences and learned styles (local, git-ignored). `templates/` - HyperFrames scene template, Remotion compositions,

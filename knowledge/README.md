@@ -4,6 +4,7 @@ Read only what the current decision needs. A learned style profile (`styles/*.js
 
 | guide | read when |
 |---|---|
+| [pipeline.md](pipeline.md) | **always**, first: the Director, its 11 phases, review gates, the shot list format |
 | [pacing-and-face-time.md](pacing-and-face-time.md) | **always**, before writing a plan |
 | [edit-plan.md](edit-plan.md) | **always**: every plan field and scene type |
 | [graphics-and-sound-cues.md](graphics-and-sound-cues.md) | **always** when planning: which graphic fits which line, and the sound that lands with it |

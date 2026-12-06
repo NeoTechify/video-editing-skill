@@ -3,7 +3,7 @@
 usage:
   python scripts/engine.py render   PLAN.json [--draft] [--only b03,b07] [--force]   # graphics clips -> WORK/clips
   python scripts/engine.py captions PLAN.json [--mov]                               # WORK/captions.ass (+ alpha mov)
-  python scripts/engine.py assemble PLAN.json [--draft] [--preview 40] [--no-captions]  # finished video -> plan.output
+  python scripts/engine.py assemble PLAN.json [--draft] [--preview 40] [--no-captions] [--force]  # finished video -> plan.output (--force: past the Director's gate)
   python scripts/engine.py all      PLAN.json [--draft]                             # render + captions + assemble
   python scripts/engine.py check    PLAN.json                                       # pacing / coverage report (run BEFORE render)
   python scripts/engine.py stills   PLAN.json                                       # one frame per beat -> WORK/stills (look at them!)
@@ -807,10 +807,17 @@ def behind_layers(plan, spk, tmp):
     return out
 
 
-def cmd_assemble(plan, draft=False, preview=None, captions=True):
+def cmd_assemble(plan, draft=False, preview=None, captions=True, force=False):
     """Frame-exact assembly. Every scene starts on a whole frame, holds its last frame until the next scene has fully
     blended in, and the next scene dissolves over it, so the raw footage underneath never flashes through."""
     work = plan_paths(plan)
+    if not draft and not preview and not force:           # the Director (scripts/pipeline.py) guards the final export
+        import pipeline
+        for w in {work, os.path.dirname(os.path.abspath(plan["_path"]))}:
+            left = pipeline.gate_problems(w)
+            if left:
+                sys.exit(f"EXPORT BLOCKED by the Director ({w}): still open: {', '.join(left)}. "
+                         f"Finish them (python scripts/pipeline.py next {w}) or render a --draft. --force overrides.")
     src = plan["source"]
     D = probe_dur(src)
     face = plan.get("face", {"x": 0.5, "y": 0.4})
@@ -1178,7 +1185,7 @@ def main():
     if a[0] in ("captions", "all"):
         cmd_captions(plan, flag("--mov"))
     if a[0] in ("assemble", "all"):
-        cmd_assemble(plan, flag("--draft"), opt("--preview"), not flag("--no-captions"))
+        cmd_assemble(plan, flag("--draft"), opt("--preview"), not flag("--no-captions"), flag("--force"))
     if a[0] == "manifest":
         cmd_manifest(plan)
     if a[0] == "stills":
