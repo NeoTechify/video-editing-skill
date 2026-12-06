@@ -4,6 +4,9 @@ The motion rulebook for every graphic this skill makes (HyperFrames scenes, Remo
 zooms the engine puts on footage). `motion-principles.md` is the short version; this file is the full one.
 A learned style or the user's preferences can change the *look*; these rules keep the *motion* professional.
 
+Section 11 is a menu; the laws (section 0) apply to whatever you build, but they never ask you to *add* graphics,
+effects or camera moves that the video does not need.
+
 The idea in one line: **every element is a physical object with mass and momentum, every motion is a note on
 a beat, and the frame is never dead.**
 

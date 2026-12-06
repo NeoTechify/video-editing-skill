@@ -3,6 +3,8 @@
 A cue sheet for planning. For each moment in the script: pick the graphic, build it with the scene type shown,
 and put the sound on it. All sound ids are in `sfx/sfx_catalog.json` (CC0, made by `scripts/gen_sfx.py`).
 A learned style (`user/styles/`) and the user's preferences win over this sheet: use it to fill gaps.
+**This is a menu, not a checklist.** Use a row only when the script has that moment; most videos need 4-6 of these
+graphic types and a handful of sounds. Never add a graphic or a sound to show that it exists.
 
 ## The timing rules
 

@@ -10,6 +10,32 @@ run the tools in this folder, check your own work by looking at frames, and hand
 Ask only what you cannot decide (see step 1). Paths below are relative to this skill's folder (`SKILL_DIR`).
 Run scripts with `python SKILL_DIR/scripts/<name>.py` (use `python3` on macOS/Linux if `python` is missing).
 
+## Relevance first: use only what this video needs
+
+This folder describes many tools, graphic types, sounds, transitions and voice fixes. They are a **toolbox, not a
+checklist**. A professional editor uses a small, fitting set; an amateur shows off everything. For every step and
+every element, ask: *does this video, at this moment, need it?* If not, leave it out.
+
+- **Measure, then decide.** Every step starts with a check, and acts only on what the check finds:
+  - Rough cut: if `roughcut.py plan` finds little to remove (the raw is already clean, silences already cut), skip
+    the render and use the raw as it is. Never cut just to have cut something.
+  - Voice: `audio.py report` decides. Even level (spread <= 2.5 dB) and no SLOW / FAST sentences -> no pacing, and
+    `enhance` with `natural` (or `"voice": "original"` if it already sounds finished). Pace only the sentences the
+    report flags, and only when speeding them helps (a deliberate slow line stays slow).
+  - Colour, speed ramps, reframing, music: only when the footage or the user calls for them.
+- **Graphics come from the script, not from the list.** A graphic appears because a line says something that a
+  visual makes clearer or stronger (a number, a list, a tool, a step, a comparison, a key sentence). Most videos use
+  4-6 graphic types, not 20. Unused types are fine. The pacing rules (a visual change every 1-2 s) are met with
+  cuts, punch-ins and items landing inside the same few graphics, not by adding new kinds.
+- **Sounds come from the graphics.** A sound plays only where something on screen causes it and the style allows it
+  (`knowledge/graphics-and-sound-cues.md` "Match the sound to the look"). Never add a sound to "use" it; most videos
+  need 5-8 different sounds at most, many need fewer. Calm or serious videos may need almost none.
+- **Transitions are mostly cuts.** A designed transition only where the content changes section, place or energy.
+- **The style wins over the toolbox.** If the user's references or preferences show a simple style, stay simple
+  even when this folder offers more.
+- **Say what you left out and why** in the report ("no rough cut: the raw was already clean"; "no pacing: the
+  delivery was even"), so the user sees it was a decision, not a skipped step.
+
 ## Always first: the user's preferences
 
 Run `python SKILL_DIR/scripts/prefs.py show` before every job and follow it. It holds what this user taught you:
@@ -112,17 +138,19 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    `python SKILL_DIR/scripts/roughcut.py render RAW W/cuts.json W/cut.mp4`. From now on `W/cut.mp4` and
    `W/transcript_cut.json` are the source (no second Whisper pass needed). Skip if the user says the raw is clean.
    Slow or uneven pace is handled sentence by sentence in step 4b (`roughcut.py pace`, no new transcription needed).
-4. **Voice (required, never skip)**: the voice must come out even, energetic and well paced - follow
-   "Voice delivery" in `knowledge/sound-design.md`:
+4. **Voice (always check, fix only what needs fixing)**: the voice must come out even, energetic and well paced -
+   follow "Voice delivery" in `knowledge/sound-design.md`. The report (a) is always run; b and c only as far as it
+   shows a need:
    a. `python SKILL_DIR/scripts/audio.py report W/cut.mp4 --transcript W/transcript_cut.json` - finds sentences said
       too loud / too quietly / too slowly / too fast.
-   b. SLOW or FAST sentences (or a slow speaker overall): `python SKILL_DIR/scripts/roughcut.py pace W/cut.mp4
+   b. Only if the report shows SLOW or FAST sentences (or a slow speaker overall): `python SKILL_DIR/scripts/roughcut.py pace W/cut.mp4
       W/transcript_cut.json W/pace [--base 1.05] [--rules W/pace_rules.json]` - speeds each sentence on its own,
       pitch kept. From now on use `W/pace/paced.mp4` and `W/pace/transcript_paced.json`.
    c. `python SKILL_DIR/scripts/audio.py enhance <source> W/voice.wav --preset energetic` - levels every phrase to one
       loudness, polishes, -14 LUFS; the phrase spread it prints must end <= 2.5 dB. Then `audio.py check` - pitch
       unchanged (within +-10 cents). Presets: `natural` (good mic), `energetic` (default for YouTube), `podcast`.
-   d. Set plan `"voice": "W/voice.wav"`. `engine.py check` flags a plan without a voice pass.
+   d. Set plan `"voice": "W/voice.wav"` (or `"original"` when the report shows it is already even and finished).
+      `engine.py check` flags a plan where no voice decision was made.
 5. **Plan**: write `W/edit_plan.json` with `"style"` = the profile learned in step 2 (built-in only when there
    were no references) - format in `knowledge/edit-plan.md`, full example in
    `templates/edit_plan.example.json`. Rules you MUST follow: `knowledge/pacing-and-face-time.md`.
@@ -132,6 +160,7 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    Voice only (no face)? `"faceless": true` and `knowledge/voice-only-videos.md`; skip the face step below.
    **Transitions are planned, not left to defaults**: go through every scene change and choose its transition with
    `knowledge/transitions.md` ("Transition pass"): what it means, its type, its length on the beat, its sound.
+   Most changes stay hard cuts or the default dissolve; design a transition only where the content changes.
    Find the face position: `python SKILL_DIR/scripts/reframe.py face W/cut.mp4` -> plan `face`.
    Then `python SKILL_DIR/scripts/engine.py check W/edit_plan.json` and fix every `!!` line.
 6. **Graphics**: `python SKILL_DIR/scripts/engine.py render W/edit_plan.json` (one clip per beat in `W/clips/`;
@@ -183,8 +212,9 @@ After saving, tell the user in one short line what you remembered. Save general 
 - Rotate layouts: full face / face + side graphic / full-screen graphic. Show the face for the self-introduction,
   emotion, opinion, story and call to action; graphics for steps, data, tools, lists, demos. Back to the face
   after 3-5 graphics. Details: `knowledge/pacing-and-face-time.md`.
-- Don't overdo it: no stacked effects, max ~1 noticeable sound per second, no graphic that repeats the same type
-  3 times in a row, text always readable (contrast, size, time on screen >= reading time).
+- Don't overdo it: relevance first (see above). No stacked effects, max ~1 noticeable sound per second, no graphic
+  that repeats the same type 3 times in a row, text always readable (contrast, size, time on screen >= reading time).
+  Never use an effect, graphic, sound or transition just because it exists in this folder.
 - Never change the pitch of the voice. Never put music louder than the voice. Never cut a word in half.
 - Only use assets with a licence that allows it (this repo's `sfx/`, `assets/` and anything the user owns).
 - Look at frames before claiming anything about how the video looks.

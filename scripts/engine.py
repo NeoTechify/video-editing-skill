@@ -966,8 +966,8 @@ def cmd_check(plan):
     pace.update(style_of(plan).get("pacing", {})); pace.update(plan.get("pacing", {}))
     beats = plan["beats"]; bad = 0
     if not plan.get("voice"):   # the voice pass is part of every edit (knowledge/sound-design.md "Voice delivery")
-        print("!! no \"voice\": the voice is not levelled or polished. Run audio.py report + enhance (and roughcut.py pace "
-              "if sentences drag), then set \"voice\" to the file or a preset (\"voice\": \"original\" only if the user wants it untouched)"); bad += 1
+        print("!! no \"voice\" decision: run audio.py report; if it shows uneven levels or dragging sentences fix them "
+              "(enhance / roughcut.py pace) and set \"voice\" to the file, otherwise set \"voice\": \"original\" or \"natural\""); bad += 1
     for b in beats:
         if b.get("type") not in KNOWN:
             print(f"!! {b.get('id')}: unknown type '{b.get('type')}'"); bad += 1

@@ -16,6 +16,11 @@ Quick facts for agents:
 - All tools are in `scripts/` and print their usage when run without arguments.
 - Editing rules live in `knowledge/` (start with `knowledge/pacing-and-face-time.md` and `knowledge/edit-plan.md`).
 - Styles live in `styles/`; sound effects in `sfx/` with `sfx/sfx_catalog.json` describing when to use each.
+- Relevance first: the many graphic types, sounds, transitions and voice fixes are a toolbox, not a checklist.
+  Measure first (rough-cut plan, `audio.py report`), act only where it helps, and leave out anything the video
+  does not need (SKILL.md "Relevance first").
+- Always check the voice (`audio.py report`) and plan every scene change (`knowledge/transitions.md`), but change
+  only what the check shows needs changing.
 - Never change the pitch of the voice, never claim a result without looking at frames, and keep the user's
   footage untouched (write only to the project's `preview/` and `export/` folders).
 

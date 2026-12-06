@@ -14,8 +14,9 @@
 
 ### Voice delivery: even, energetic, well paced (never skip this)
 
-A great edit with a flat, uneven voice still feels amateur. The voice pass is a required part of every edit, not an
-option. Do it in this order and report what changed:
+A great edit with a flat, uneven voice still feels amateur, so the voice is always *checked*. It is only *changed*
+where the check shows a problem: a recording that is already even and well paced gets a light `natural` polish or
+nothing (`"voice": "original"`). Do it in this order and report what changed (and what you chose not to change):
 
 1. **Listen with numbers first**: `python scripts/audio.py report W/cut.mp4 --transcript W/transcript_cut.json`.
    Every sentence gets its loudness against the speaker's median and its speaking rate against their median:
@@ -27,7 +28,7 @@ option. Do it in this order and report what changed:
    brings every phrase toward the median loudness (up to +8 / -6 dB, smoothed, pauses never boosted), then emphasis,
    then -14 LUFS. It prints the spread before -> after; after should be <= 2.5 dB. `audio.py check` proves the pitch
    did not move.
-3. **Pace sentence by sentence** when the report shows SLOW or FAST lines, or the whole talk is slow:
+3. **Pace sentence by sentence** only when the report shows SLOW or FAST lines, or the whole talk is slow:
    `python scripts/roughcut.py pace W/cut.mp4 W/transcript_cut.json W/pace [--base 1.05]` -> `W/pace/paced.mp4` and
    `transcript_paced.json` (use both from now on, then run step 2 on `paced.mp4`). Dragging sentences are sped up
    toward the speaker's own median rate (max 1.25x), rushed ones slowed a little (min 0.92x), `--base` speeds the

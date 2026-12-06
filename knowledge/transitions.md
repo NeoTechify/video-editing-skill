@@ -19,7 +19,7 @@ graphics and face, hard cuts between graphics, face card grows to full screen af
 | flash / white frame | 1-2 frames | before a big reveal, max once | custom |
 | glitch | 0.2-0.4 s | tech/gaming tone only | HyperFrames registry |
 
-## Transition pass (do it for every plan)
+## Transition pass (do it for every plan; most answers will be "cut")
 
 Defaults only dissolve between full-screen graphics and the face. Good transitions are chosen. Before rendering,
 list every scene change in the plan and decide each one:
