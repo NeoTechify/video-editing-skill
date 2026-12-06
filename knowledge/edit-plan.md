@@ -37,6 +37,7 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
 | `vars` | CSS variables that recolour/refont any theme: `--bg --bg2 --card --card2 --line --ink --muted --acc --acc2 --ok --bad --display --body --dw` (display weight) `--caps` (`uppercase`/`none`) `--track` |
 | `fonts` | extra font files to load (Bangla, Hindi, brand fonts). Use the family in `vars` (`"--display": "\"Hind Siliguri\", sans-serif"`) and in `captions.font` |
 | `logo` | `"spark"` (generic drawn mark), `{"svg": "path.svg"}` or `{"img": "path.png"}` - brand kit |
+| `camera` | the living camera on speaker shots: `gimbal` (default: slow push in / out + gentle float), `push`, `off` (default for faceless). `camera_strength` 0.5-1.5 |
 | `face` | where the speaker's face is (0-1). `reframe.py face` measures it. Centres punch-ins and the split/pip crop |
 | `fix` | misheard word -> correct word, applied to every word before planning text and captions |
 | `voice` | an enhanced voice file (`audio.py enhance`), or a preset name (`energetic`/`natural`/`podcast`) to make it now. Leave out = original audio |
@@ -87,6 +88,7 @@ brain-circuit chart-line clock camera mic film wand-sparkles rocket shield-check
 | type | fields | use for |
 |---|---|---|
 | `punch` | `zoom` (1.06-1.18), `mode` push (smooth) / cut (instant) | emphasis on the face; renders nothing, zooms the footage around `face` |
+| `behind` | `text` (1-2 words), `color`, `width` (0.56), `y` (0.30), `font`, `mask` auto / rembg / grabcut | the video's main topic slamming in BEHIND the speaker with a boom, once, on its first mention (`editing-cuts.md`) |
 | `split` | `panel` list/kinetic/cards/stat (+ that panel's fields: list `title, items`; kinetic `text, size, underline`; cards `title, items` 2-4; stat `value, from, suffix, at, label`), `chip`, `face_zoom` (1.25), `hole` {x,y,w,h} | face in a rounded card on the LEFT, a graphic on the right: personal lines that also carry information |
 | `pip` | `file` (screen recording / b-roll), `start`, `card` {x,y,w,h} (default bottom-right 420x400), `face_zoom` (1.6), `border` | tutorials: the screen full frame, the speaker small in a corner |
 | `lowerline` | `items` [{text, say/at}], `y` | 2-4 short labels on a line over the face |

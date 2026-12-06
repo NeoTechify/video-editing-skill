@@ -163,6 +163,10 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    Most changes stay hard cuts or the default dissolve; design a transition only where the content changes.
    No change may feel "slammed" (`transitions.md` "Smooth, never slammed"). If the rough cut removed anything, set
    `"jumpcuts": "W/cuts.json"` so every join changes framing instead of jumping.
+   **The camera is alive on every speaker shot** (slow push + gimbal float, on by default: `"camera"`); never
+   turn it off unless the user wants a locked-off look. The first mention of the video's main topic gets a `behind`
+   beat (the word slams in behind the speaker with a boom) - once, not for every keyword
+   (`knowledge/editing-cuts.md`).
    Find the face position: `python SKILL_DIR/scripts/reframe.py face W/cut.mp4` -> plan `face`.
    Then `python SKILL_DIR/scripts/engine.py check W/edit_plan.json` and fix every `!!` line.
 6. **Graphics**: `python SKILL_DIR/scripts/engine.py render W/edit_plan.json` (one clip per beat in `W/clips/`;
@@ -226,7 +230,7 @@ After saving, tell the user in one short line what you remembered. Save general 
 ## Map of this folder
 
 - `scripts/` - `prefs.py` (the user's preferences), `project.py`, `transcribe.py`, `roughcut.py`, `audio.py`, `sfx.py`, `reference.py`, `sound_analysis.py`,
-  `engine.py` (graphics + captions + assembly), `reframe.py` (face, 9:16), `qc.py`, `gen_sfx.py`
+  `engine.py` (graphics + captions + assembly), `behind.py` (topic word behind the speaker), `reframe.py` (face, 9:16), `qc.py`, `gen_sfx.py`
 - `knowledge/` - editing and motion-design guides (read the ones the current decision needs; index in `knowledge/README.md`)
 - `styles/` - built-in baseline styles. `user/` - this user's preferences and learned styles (local, git-ignored). `templates/` - HyperFrames scene template, Remotion compositions,
   example plan. `sfx/` + `sfx/sfx_catalog.json` - sound effects and when to use each. `assets/` - fonts, icons.

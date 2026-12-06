@@ -54,6 +54,7 @@ SFX_DEFAULTS = {
     "pip": [("whoosh_soft", 0.0, 0.25)],
     "remotion": [("whoosh", 0.0, 0.3)],
     "chart": [("whoosh", 0.0, 0.3)],
+    "behind": [("whoosh_soft", 0.0, 0.3), ("boom", 0.17, 0.6), ("hit", 0.17, 0.3)],    # lands on frame 6 (behind.py LAND)
 }
 
 
@@ -354,7 +355,7 @@ def cmd_render(plan, draft=False, only=None, force=False):
     tpl_text = open(os.path.join(hf, "index.html"), encoding="utf-8").read()
     results = []
     for b in plan["beats"]:
-        if b["type"] in ("punch", "pip"):
+        if b["type"] in ("punch", "pip", "behind"):
             continue
         if only and b["id"] not in only:
             continue
@@ -562,6 +563,28 @@ def jumpcut_punches(plan):
     return out
 
 
+def camera_cfg(plan):
+    """the living camera on the speaker footage (knowledge/editing-cuts.md "The camera never stands still"):
+    "gimbal" (default) = slow push in / out + a gentle hand-held float (x, y, a hint of roll), "push" = only the slow
+    push, "off" = locked off. "camera_strength" 0.5-1.5 scales it. Faceless videos default to "off"."""
+    mode = plan.get("camera", "off" if plan.get("faceless") else "gimbal")
+    return mode, max(0.0, min(1.5, float(plan.get("camera_strength", 1.0))))
+
+
+def camera_terms(plan):
+    """(zoom to add, x offset, y offset in output px, roll in radians) as zoompan / rotate expressions of time."""
+    mode, k = camera_cfg(plan)
+    if mode == "off" or k == 0:
+        return None
+    z = f"{0.03 * k:.4f}+{0.035 * k:.4f}*(0.5-0.5*cos(2*PI*it/17))"        # overscan + a 17 s breathe in and out
+    if mode == "push":
+        return z, "0", "0", None
+    dx = f"{10 * k:.2f}*(0.6*sin(2*PI*it/7.3+1.1)+0.4*sin(2*PI*it/3.1+0.4))"   # two slow sines = a smooth, unrepeating float
+    dy = f"{7 * k:.2f}*(0.6*sin(2*PI*it/6.1+2.0)+0.4*sin(2*PI*it/2.7+0.9))"
+    roll = f"{0.0025 * k:.5f}*sin(2*PI*t/9.7+0.7)"
+    return z, dx, dy, roll
+
+
 def zoom_expr(plan):
     """sum of punch-ins as one zoompan z(it) expression; `mode` cut = jump-cut zoom, push = slow ease.
     A punch holds its final zoom while the next scene blends in (no snap back under the dissolve), and two
@@ -739,6 +762,41 @@ def sfx_events(plan):
     return sorted(ev, key=lambda e: e["t"])
 
 
+def speaker_vf(plan, face):
+    """filters after the 1920x1080 speaker frame: punch-ins, jump-cut framing and the living camera in one zoompan."""
+    z, cam = zoom_expr(plan), camera_terms(plan)
+    if not z and not cam:
+        return "format=yuv420p"
+    zz = (z or "1") + (f"+{cam[0]}" if cam else "")
+    dx, dy, roll = (cam[1], cam[2], cam[3]) if cam else ("0", "0", None)
+    vf = "scale=3840:2160:flags=bicubic"
+    if roll:
+        vf += f",rotate=a='{roll}':c=black"
+    vf += (f",zoompan=z='{zz}':x='clip((iw-iw/zoom)*{face['x']}+2*({dx})/zoom,0,iw-iw/zoom)'"
+           f":y='clip((ih-ih/zoom)*{face['y']}+2*({dy})/zoom,0,ih-ih/zoom)':d=1:s=1920x1080:fps={FPS}")
+    return vf + ",format=yuv420p"
+
+
+def behind_layers(plan, spk, tmp):
+    """render every "behind" beat (topic word behind the speaker) from the speaker footage: [(file, first frame)]."""
+    out = []
+    for b in plan["beats"]:
+        if b["type"] != "behind":
+            continue
+        import behind as behind_mod
+        face = b.get("face", plan.get("face", {"x": 0.5, "y": 0.4}))
+        acc = str(style_of(plan).get("captions", {}).get("accent", ""))
+        color = b.get("color") or (acc if acc.startswith("#") else "#FFFFFF")
+        f0 = frame_at(float(b["t"]))
+        args = [f0, float(b["dur"]), b.get("text", ""), face, color, b.get("font"), float(b.get("width", 0.56)), float(b.get("y", 0.30)), b.get("mask", "auto")]
+        key = hashlib.sha1((json.dumps(args) + spk + str(os.path.getmtime(spk)) + str(FPS)).encode()).hexdigest()[:12]
+        f = os.path.join(tmp, f"behind_{b['id']}_{key}.mp4")
+        if not os.path.exists(f):
+            behind_mod.render(spk, f, f0 / FPS, float(b["dur"]), args[2], face, color, args[5], args[6], args[7], args[8], FPS)
+        out.append((f, f0))
+    return out
+
+
 def cmd_assemble(plan, draft=False, preview=None, captions=True):
     """Frame-exact assembly. Every scene starts on a whole frame, holds its last frame until the next scene has fully
     blended in, and the next scene dissolves over it, so the raw footage underneath never flashes through."""
@@ -754,23 +812,28 @@ def cmd_assemble(plan, draft=False, preview=None, captions=True):
         if b["type"] == "punch": continue
         if b["type"] == "pip":
             beats.append(b); continue
+        if b["type"] == "behind":           # baked into the speaker footage (behind_layers)
+            continue
         if not os.path.exists(clip(b)):
             print("   ! missing clip, skipped:", b["id"], file=sys.stderr); continue
         beats.append(b)
     near = ["-c:v", "libx264", "-crf", "10", "-preset", "veryfast", "-g", str(FPS), "-pix_fmt", "yuv420p", "-r", str(FPS)] + BT709
 
-    # a. speaker layer: graded (if asked) and zoomed
-    z = zoom_expr(plan)
-    vf = f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={FPS},setsar=1"
-    if z:
-        vf += (f",scale=3840:2160:flags=bicubic,zoompan=z='{z}':x='(iw-iw/zoom)*{face['x']}':y='(ih-ih/zoom)*{face['y']}'"
-               f":d=1:s=1920x1080:fps={FPS}")
-    vf += ",format=yuv420p"
-    base = os.path.join(tmp, "speaker.mp4"); spk = speaker_file(plan)
-    key = hashlib.sha1((vf + spk + str(os.path.getmtime(spk))).encode()).hexdigest()[:12]
+    # a. speaker layer: graded (if asked), topic words behind the speaker, then the camera (zooms + living camera)
+    spk = speaker_file(plan)
+    behind_segs = behind_layers(plan, spk, tmp)
+    vf = speaker_vf(plan, face)
+    base = os.path.join(tmp, "speaker.mp4")
+    key = hashlib.sha1((vf + spk + str(os.path.getmtime(spk)) + json.dumps(behind_segs)).encode()).hexdigest()[:12]
     if not (os.path.exists(base) and os.path.exists(base + ".hash") and open(base + ".hash").read() == key):
-        print("zooming the speaker footage ...", flush=True)
-        subprocess.run([need("ffmpeg"), "-v", "error", "-y", "-i", spk, "-an", "-vf", vf] + near + [base], check=True)
+        print("moving the camera on the speaker footage ...", flush=True)
+        ins, fc, last = ["-i", spk], [f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={FPS},setsar=1[s0]"], "s0"
+        for i, (f, f0) in enumerate(behind_segs, 1):
+            ins += ["-i", f]
+            fc += [f"[{i}:v]fps={FPS},setsar=1,setpts=PTS-STARTPTS+{f0}/({FPS}*TB)[bh{i}]", f"[{last}][bh{i}]overlay=0:0:eof_action=pass[s{i}]"]
+            last = f"s{i}"
+        fc.append(f"[{last}]{vf}[v]")
+        subprocess.run([need("ffmpeg"), "-v", "error", "-y"] + ins + ["-an", "-filter_complex", ";".join(fc), "-map", "[v]"] + near + [base], check=True)
         open(base + ".hash", "w").write(key)
 
     # b. split scenes: live face card + panel, flattened so the whole scene can dissolve as one
@@ -937,6 +1000,13 @@ def cmd_manifest(plan):
                             f"zoompan=z='{ze}':x='(iw-iw/zoom)*{face['x']}':y='(ih-ih/zoom)*{face['y']}':d=1:s=1920x1080:fps={FPS}"] + enc + [out], check=True)
             items.append({"id": b["id"], "kind": "punch", "file": out, "t": t, "dur": d, "track": 2, "alpha": False})
             continue
+        if b["type"] == "behind":            # the word behind the speaker, baked on the speaker frames
+            out = os.path.join(rs, f"behind_{b['id']}.mp4")
+            import behind as behind_mod
+            behind_mod.render(src, out, t, d, b.get("text", ""), b.get("face", face), b.get("color", "#FFFFFF"), b.get("font"),
+                              float(b.get("width", 0.56)), float(b.get("y", 0.30)), b.get("mask", "auto"), FPS)
+            items.append({"id": b["id"], "kind": "behind", "file": out, "t": t, "dur": d, "track": 2, "alpha": False})
+            continue
         ext = "mov" if is_alpha(b) else "mp4"
         f = os.path.join(clips, f"{b['id']}.{ext}")
         if b["type"] == "split":   # face under the hole, baked
@@ -984,7 +1054,7 @@ def cmd_stills(plan):
 
 
 # ----------------------------------------------------------------- plan check (pacing rules)
-KNOWN = FULL | ALPHA | {"punch", "pip"}
+KNOWN = FULL | ALPHA | {"punch", "pip", "behind"}
 
 
 def cmd_check(plan):
@@ -1021,7 +1091,7 @@ def cmd_check(plan):
             t0 = max(t0, e)
         print(f"length {D:.1f}s | faceless | full graphics {cover / D:.0%} | background only {sum(e - s_ for s_, e in bare) / D:.0%} (in gaps > {pace['bare_max']}s)")
         for b in beats:
-            if b["type"] in ("split", "namecard", "punch"):
+            if b["type"] in ("split", "namecard", "punch", "behind"):
                 print(f"!! {b['id']}: '{b['type']}' needs a speaker on camera; faceless videos use full-screen graphics, kinetic text, b-roll, pill / lowerline"); bad += 1
         for s_, e in bare[:10]:
             print(f"!! {e - s_:.1f}s of empty background at {s_:.1f}s: add kinetic text, a card, b-roll or a pill"); bad += 1
@@ -1038,7 +1108,7 @@ def cmd_check(plan):
     ws = words_of(plan); ev = {0.0, D}
     for b in beats:
         t = float(b["t"]); ev.update([t, t + float(b["dur"])])
-        if b["type"] == "punch": continue
+        if b["type"] in ("punch", "behind"): continue
         try:
             spec = build_spec(plan, b, ws)
         except Exception:
@@ -1082,7 +1152,7 @@ def main():
         return print(flash_frames(a[1]) or "clean")
     plan = load(a[1]); plan["_path"] = a[1]
     ov = prefs_mod.load_prefs().get("overrides", {})       # the user's saved settings fill what the plan leaves out
-    for k in ("sfx_volume", "transition", "fps", "lufs", "logo", "theme", "jumpcuts", "jumpcut_zoom"):
+    for k in ("sfx_volume", "transition", "fps", "lufs", "logo", "theme", "jumpcuts", "jumpcut_zoom", "camera", "camera_strength"):
         if k in ov:
             plan.setdefault(k, ov[k])
     if "voice_preset" in ov:

@@ -67,6 +67,7 @@ graphic types and a handful of sounds. Never add a graphic or a sound to show th
 | the speaker says / the moment is | graphic | sound |
 |---|---|---|
 | the first line (hook) | bold caption or kinetic text | `riser` -> `hit` (the biggest sound of the video) |
+| the main topic named for the first time ("today: Claude") | topic word behind the speaker (`behind`, once) | `whoosh_soft` -> `boom` + `hit` on the landing |
 | "there are 3 / 5 things..." | card grid or agenda | `whoosh_soft` + `pop` per item |
 | a number ("90%", "$2,000", "10 hours") | number counter | `tick` -> `ding`, money -> `coin` |
 | a tool, app or website by name | card pop-in / icon reveal / screen mockup | `pop` / `glitch` + `shimmer` / `swipe` |
