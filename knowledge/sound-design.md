@@ -28,6 +28,13 @@ Every sound needs a visible cause at that frame. Read the catalog's `use` / `avo
 | notification / message graphic | `notify` | 0.35-0.4 |
 | bleep a word | `beep` trimmed to the word | 0.5 |
 | logo sparkle | `shimmer` | 0.3 |
+| money / price lands | `coin` | 0.35 |
+| mistake, myth, red X (then `ding` on the fix) | `error` | 0.3 |
+| tech / pixelated reveal | `glitch` | 0.3 |
+| screenshot, photo, focus brackets lock | `shutter` | 0.4 |
+| comedy freeze, "wait, what?" | `scratch` (once per video) | 0.4 |
+
+The full cue sheet (graphic type -> when -> sound, plus timing rules): `knowledge/graphics-and-sound-cues.md`.
 
 The engine adds default sounds per scene type; override per beat with `sfx` (see edit-plan.md), swap ids
 globally with `sfx_map`.

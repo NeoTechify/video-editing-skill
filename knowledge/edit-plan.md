@@ -43,6 +43,7 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
 | `music` | optional bed: `db` level (-18 to -24), `duck_db` how far it dips under speech (8-14). Leave out for no music |
 | `sfx_volume` | master gain for all sound effects. `"sfx": false` turns them off |
 | `sfx_map` | swap default sound ids (`whoosh`, `pop`, `click`, `swipe`, `riser`, `hit`, `ding`...) for others from `sfx/sfx_catalog.json` |
+| `faceless` | `true` for a voice-only video (no speaker on camera): stricter coverage checks, captions stay on over graphics. See `voice-only-videos.md` |
 | `transition` | frames each full-screen scene dissolves in/out over (default 8 = 0.27 s at 30 fps; 0 = hard cuts) |
 | `captions` | `on`, `mode` (`reveal` word-by-word / `highlight` active word lit / `static`), `font`, `size`, `color`, `accent`, `uppercase`, `max_words`, `max_chars`, `margin_v`, `box` (hex colour for a box behind), `acc_words`, `skip` [[a, b]] |
 | `pacing` | override the check targets (`face_max`, `side_min`, `graphics_min`, `max_still`, `max_bare`, `max_run`, `max_run_s`, `hook_s`) |
@@ -50,7 +51,8 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
 ## Beats
 
 Every beat: `{"id": "b07", "t": 12.4, "dur": 3.2, "type": "...", ...}`. Optional on any beat:
-`"theme"`, `"vars"` (override for this beat), `"note"` (ignored), and `"sfx"` (replaces the default sounds):
+`"theme"`, `"vars"` (override for this beat), `"note"` (ignored), `"no_captions": true` (hide captions during it),
+and `"sfx"` (replaces the default sounds; which sound fits which graphic: `graphics-and-sound-cues.md`):
 `[["pop", 0.2, 0.4], {"id": "typing", "at": 0.5, "vol": 0.3, "trim": [0.8, 1.6]}, {"id": "riser", "at": 0, "dur": 1.2}]`
 - offset = seconds from the beat start, or a keyword: `land`, `@items`, `@checks`, `@acc`, `winner`, `tag`, `typing`, `statland`
 - `trim: [start, dur]` uses only part of a file; `dur` cuts it; `loop: true` + `dur` repeats a short sound. `[]` = silent beat.

@@ -6,11 +6,14 @@ Read only what the current decision needs. A learned style profile (`styles/*.js
 |---|---|
 | [pacing-and-face-time.md](pacing-and-face-time.md) | **always**, before writing a plan |
 | [edit-plan.md](edit-plan.md) | **always**: every plan field and scene type |
+| [graphics-and-sound-cues.md](graphics-and-sound-cues.md) | **always** when planning: which graphic fits which line, and the sound that lands with it |
+| [voice-only-videos.md](voice-only-videos.md) | the user gives only audio (faceless channel, narration, podcast): building the whole video from the voice |
 | [video-types.md](video-types.md) | classifying the footage |
 | [hooks-and-retention.md](hooks-and-retention.md) | the first 10 seconds, structure, what you may cut |
 | [typography.md](typography.md) | fonts, sizes, hierarchy, alignment, spacing, highlighting words, themes |
 | [kinetic-text.md](kinetic-text.md) | kinetic typography, text entrances, animated captions |
-| [motion-principles.md](motion-principles.md) | timing, easing, stagger, pacing of animation |
+| [motion-principles.md](motion-principles.md) | timing, easing, stagger, pacing of animation (short version) |
+| [motion-physics.md](motion-physics.md) | **before building or changing any graphic**: the full motion rulebook (curves by feeling, springs and bounce, overlap, stagger, beat grid, voice sync, living holds, camera, motion blur, transitions, checks) |
 | [composition.md](composition.md) | framing, grid, balance, layout patterns |
 | [infographics.md](infographics.md) | numbers, charts, diagrams, data visualisation |
 | [shapes-icons.md](shapes-icons.md) | shapes, geometric elements, icons, illustration |

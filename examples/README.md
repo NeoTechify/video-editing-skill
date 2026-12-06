@@ -6,6 +6,7 @@
 python examples/smoke_test.py                 # writes to a temp folder and prints where
 python examples/smoke_test.py my_test_out     # or to a folder you choose
 python examples/smoke_test.py --remotion      # also renders a Remotion chart (first run installs npm packages)
+python examples/smoke_test.py --faceless      # the voice-only path: an MP3 -> a graphics-only video
 ```
 
 It generates a 12-second test clip (colour bars + a tone, no real footage), a hand-written transcript (no

@@ -65,8 +65,13 @@ def is_full(b):
     return b["type"] in FULL and not is_alpha(b)
 
 
-def hides_captions(b):
-    return is_full(b) or b["type"] in NO_CAPTIONS - FULL
+TEXT_SCENES = {"intro", "kinetic", "title", "prompt", "pill", "lowerline"}   # scenes that already show the words
+
+
+def hides_captions(b, plan=None):
+    if plan and plan.get("faceless"):     # voice only: captions stay on over cards, stats, charts, b-roll
+        return b["type"] in TEXT_SCENES or bool(b.get("no_captions"))
+    return is_full(b) or b["type"] in NO_CAPTIONS - FULL or bool(b.get("no_captions"))
 
 
 _STYLE_CACHE = {}
@@ -386,7 +391,7 @@ def caption_groups(plan, ws):
     cfg = caption_cfg(plan)
     if not cfg.get("on", True):
         return []
-    blocked = [(float(b["t"]), float(b["t"]) + float(b["dur"])) for b in plan["beats"] if hides_captions(b)]
+    blocked = [(float(b["t"]), float(b["t"]) + float(b["dur"])) for b in plan["beats"] if hides_captions(b, plan)]
     blocked += [tuple(x) for x in cfg.get("skip", [])]
     ok = lambda w: not any(a - 0.05 <= w["s"] < c for a, c in blocked)
     maxw, maxc = cfg.get("max_words", 4), cfg.get("max_chars", 26)
@@ -462,7 +467,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         st = g[0]["s"] - 0.06
         nxt = groups[gi + 1][0]["s"] - 0.06 if gi + 1 < len(groups) else g[-1]["e"] + 0.5
         en = min(nxt, g[-1]["e"] + 0.45)
-        cut = [float(x["t"]) for x in plan["beats"] if hides_captions(x) and float(x["t"]) > st]
+        cut = [float(x["t"]) for x in plan["beats"] if hides_captions(x, plan) and float(x["t"]) > st]
         if cut: en = min(en, min(cut) - 0.02)          # never run into a graphic that hides captions
         if en <= st:
             continue
@@ -955,6 +960,9 @@ def cmd_check(plan):
     D = probe_dur(plan["source"])
     pace = {"face_max": 0.30, "side_min": 0.10, "graphics_min": 0.40, "max_still": 3.0, "max_bare": 8.0,
             "max_run": 5, "max_run_s": 25.0, "hook_s": 3.0}
+    faceless = bool(plan.get("faceless"))
+    if faceless:     # voice-only video: no speaker to show, graphics carry everything (knowledge/voice-only-videos.md)
+        pace.update({"graphics_min": 0.70, "max_still": 2.5, "bare_max": 2.0})
     pace.update(style_of(plan).get("pacing", {})); pace.update(plan.get("pacing", {}))
     beats = plan["beats"]; bad = 0
     for b in beats:
@@ -968,10 +976,23 @@ def cmd_check(plan):
     cover = sum(e - s_ for s_, e, _, _ in full)
     side = sum(float(b["dur"]) for b in beats if b["type"] in ("split", "pip"))
     face = D - cover - side
-    print(f"length {D:.1f}s | full graphics {cover / D:.0%} | face + graphic (split/pip) {side / D:.0%} | full face {face / D:.0%}")
-    if face / D > pace["face_max"]: print(f"!! full face {face / D:.0%} > {pace['face_max']:.0%}: cover more talk with graphics or split"); bad += 1
-    if cover / D < pace["graphics_min"]: print(f"!! full graphics {cover / D:.0%} < {pace['graphics_min']:.0%}"); bad += 1
-    if side / D < pace["side_min"]: print(f"!  face + graphic only {side / D:.0%}: use split for personal / opinion lines")
+    if faceless:
+        over = sorted([(float(b["t"]), float(b["t"]) + float(b["dur"])) for b in beats if b["type"] in ALPHA | FULL | {"pip"}])
+        bare, t0 = [], 0.0
+        for s_, e in over + [(D, D)]:
+            if s_ - t0 > pace["bare_max"]:
+                bare.append((t0, s_))
+            t0 = max(t0, e)
+        print(f"length {D:.1f}s | faceless | full graphics {cover / D:.0%} | background only {sum(e - s_ for s_, e in bare) / D:.0%} (in gaps > {pace['bare_max']}s)")
+        for b in beats:
+            if b["type"] in ("split", "namecard", "punch"):
+                print(f"!! {b['id']}: '{b['type']}' needs a speaker on camera; faceless videos use full-screen graphics, kinetic text, b-roll, pill / lowerline"); bad += 1
+        for s_, e in bare[:10]:
+            print(f"!! {e - s_:.1f}s of empty background at {s_:.1f}s: add kinetic text, a card, b-roll or a pill"); bad += 1
+        if cover / D < pace["graphics_min"]: print(f"!! full graphics {cover / D:.0%} < {pace['graphics_min']:.0%}"); bad += 1
+    elif face / D > pace["face_max"]: print(f"!! full face {face / D:.0%} > {pace['face_max']:.0%}: cover more talk with graphics or split"); bad += 1
+    if not faceless and cover / D < pace["graphics_min"]: print(f"!! full graphics {cover / D:.0%} < {pace['graphics_min']:.0%}"); bad += 1
+    if not faceless and side / D < pace["side_min"]: print(f"!  face + graphic only {side / D:.0%}: use split for personal / opinion lines")
     for i in range(len(full) - 1):
         if full[i + 1][0] < full[i][1] - 0.01: print("!! overlap:", full[i][3], full[i + 1][3]); bad += 1
     types = [x[2] for x in full]
@@ -1000,7 +1021,7 @@ def cmd_check(plan):
         if s_ - t > 0.6: face_spans.append((t, s_))
         t = max(t, e)
     run, run_s, start = 0, 0.0, None
-    for s_, e, ty, bid in full:
+    for s_, e, ty, bid in ([] if faceless else full):
         if start is not None and any(a_ >= start - 0.01 and a_ < s_ for a_, _ in face_spans):
             run, run_s, start = 0, 0.0, None
         run += 1; run_s += e - s_; start = s_ if start is None else start

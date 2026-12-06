@@ -15,11 +15,16 @@ with FFmpeg, Whisper, HyperFrames and Remotion, all running locally on your mach
 - **Voice**: cleaner, more energetic, evenly loud (-14 LUFS) voice, **without changing the pitch**. Optional speed-up that keeps the pitch.
 - **Motion graphics placed on the words**: kinetic typography, titles, chapter lists, icon cards, comparisons,
   checklists, stats that count up, roadmaps, animated charts, typed prompts, name cards, lower lines, call-to-action pills.
+- **Motion physics**: a full rulebook for how things move (easing chosen by feeling, springs and real bounce,
+  overlapping motions, staggered groups, a beat grid synced to the voice, a camera that never parks, motion blur),
+  plus a code library for it.
 - **Pacing rules built in**: a visual change every 1-2 s; rotates full face / face + side graphic / full-screen graphic;
   shows your face for the introduction, opinions, emotion and the call to action; a hook in the first 3 seconds.
 - **Captions**: word-by-word reveal or highlighted active word, any font (Bangla, Hindi, Arabic fonts installable).
-- **Sound design**: a catalogued sound-effect library (the agent knows what each sound is for), trimmed or
-  stitched to length, plus background music that ducks under the voice.
+- **Sound design**: 23 generated sound effects with a cue sheet (which graphic gets which sound, and when),
+  trimmed or stitched to length, plus background music that ducks under the voice.
+- **Voice only? Still a full video.** Give it just an MP3 (faceless channel, narration, podcast): it builds the
+  whole video from the voice with motion graphics on every line, captions and sound effects.
 - **B-roll, split screen, picture-in-picture** for screen recordings and tutorials; punch-in zooms; colour grade.
 - **16:9 and 9:16**: vertical export that follows the face and fits graphics without cutting them off.
 - **Learns any style** from reference videos: frame-by-frame look, fonts, captions, motion, pacing and sound design
@@ -107,7 +112,7 @@ through `npx` / npm and are fetched on first use.
 |---|---|
 | `SKILL.md` | the step-by-step workflow the agent follows |
 | `knowledge/` | editing and motion-design guides: pacing and face time, typography, kinetic text, motion principles, composition, infographics, shapes and icons, 2D/3D and camera moves, cuts, b-roll and layouts, transitions, screen recordings, sound design, hooks, formats and safe zones, colour, QC, thumbnails |
-| `scripts/` | `transcribe`, `roughcut`, `audio`, `sfx`, `engine` (graphics, captions, assembly), `reframe` (face, 9:16), `qc`, `reference` (style learning), `project` |
+| `scripts/` | `transcribe`, `roughcut`, `audio`, `sfx`, `engine` (graphics, captions, assembly), `reframe` (face, 9:16), `qc`, `reference` (style learning), `audio_to_video` (voice-only input), `prefs`, `project` |
 | `styles/` | built-in baseline styles: `clean-white`, `dark-cinematic`, `cream-bold` |
 | `user/` | created on your machine, never uploaded: your preferences and the styles learned from your references |
 | `templates/` | HyperFrames scene template, Remotion compositions (charts, kinetic title, lower third, callout), example edit plan |

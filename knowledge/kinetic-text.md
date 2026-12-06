@@ -1,5 +1,8 @@
 # Kinetic typography and animated captions
 
+Text entrances, stagger gaps (letters 1f, words 2-3f, lines 3-5f at 30 fps), reading times and the kinetic camera:
+[motion-physics.md](motion-physics.md) sections 4.3, 6.5, 7.5 and 9.11.
+
 ## Kinetic text (full-screen words)
 
 Words appear exactly when they are spoken - the viewer reads and hears at the same moment.

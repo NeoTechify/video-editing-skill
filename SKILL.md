@@ -41,6 +41,10 @@ The user gives footage and (optionally) reference videos in one of two ways - ac
 | `preview/` | everything you produce while working (one sub-folder per video: `preview/<name>/`) |
 | `export/` | finished videos only |
 
+**Only audio, no video** (faceless channel, narration, podcast, voice note): that is fine, build the whole video
+from the voice. Follow `knowledge/voice-only-videos.md`: `scripts/audio_to_video.py` turns the audio into a
+background video, then the normal pipeline runs with `"faceless": true` in the plan.
+
 Any spoken language works: Whisper detects it (`--lang` forces it). For non-Latin captions (Bangla, Hindi, Arabic...)
 install a matching font once (`setup/install.py --yes --fonts bengali`) and set it in the plan.
 Reply to the user in the language they write in.
@@ -114,13 +118,19 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
 5. **Plan**: write `W/edit_plan.json` with `"style"` = the profile learned in step 2 (built-in only when there
    were no references) - format in `knowledge/edit-plan.md`, full example in
    `templates/edit_plan.example.json`. Rules you MUST follow: `knowledge/pacing-and-face-time.md`.
+   Pick each graphic and its sound with `knowledge/graphics-and-sound-cues.md` (a new visual every 2-3 s, the
+   sound on the graphic's first frame, the biggest sound only for the hook and the reveal).
    Read the guides you need for the scene choices (typography, motion, infographics, transitions, b-roll...).
+   Voice only (no face)? `"faceless": true` and `knowledge/voice-only-videos.md`; skip the face step below.
    Find the face position: `python SKILL_DIR/scripts/reframe.py face W/cut.mp4` -> plan `face`.
    Then `python SKILL_DIR/scripts/engine.py check W/edit_plan.json` and fix every `!!` line.
 6. **Graphics**: `python SKILL_DIR/scripts/engine.py render W/edit_plan.json` (one clip per beat in `W/clips/`;
    unchanged beats are skipped). LOOK at each new clip:
    `ffmpeg -v error -y -i W/clips/b03.mp4 -vf "fps=2,scale=480:-1,tile=4x4" -frames:v 1 W/b03.jpg`.
    Wrong? fix the plan/template, re-render that beat with `--only b03`.
+   Building or changing a graphic (a new HyperFrames scene, a Remotion composition, a custom move)? Follow
+   `knowledge/motion-physics.md` (curve by feeling, overlap, stagger, beat grid, living holds, camera, motion blur)
+   and use `templates/remotion/src/motion.ts` for the curves; check the result against its section 12 checks.
 7. **Captions**: `python SKILL_DIR/scripts/engine.py captions W/edit_plan.json`.
 8. **Preview (optional)**: `engine.py assemble W/edit_plan.json --draft --preview 60` -> `W/preview.mp4`.
    Show it when the user asked for a preview; otherwise go straight on.

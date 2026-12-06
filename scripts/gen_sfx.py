@@ -23,6 +23,11 @@ peak-normalised to -3 dBFS (set the loudness per use in edit_plan.json with "vol
   mouse_click 0.06 s  a real mouse click in a screen recording
   notify      0.7 s   two-tone notification for message / alert graphics
   beep        1.0 s   censor bleep (trim to the word)
+  coin        0.6 s   money / price / earnings lands
+  error       0.5 s   wrong answer, myth, mistake (red X); follow with ding on the fix
+  glitch      0.45 s  digital glitch: pixelated / scrambled reveal, tech moments
+  shutter     0.25 s  camera shutter: screenshot, photo, "focus on this person"
+  scratch     0.5 s   record scratch: comedy stop, "wait, what?"
 """
 import os, sys, wave
 import numpy as np
@@ -206,6 +211,61 @@ def beep(d=1.0):
     return fade_out(x, 0.005)
 
 
+def coin(d=0.6):
+    t = t_(d)
+    x = np.zeros(len(t))
+    for f, on in ((1975.5, 0.0), (2637.0, 0.07)):
+        e = np.clip((t - on) * 600, 0, 1) * np.exp(-np.clip(t - on, 0, None) * 9)
+        x += (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.76 * t)) * e
+    return fade_out(x)
+
+
+def error(d=0.5):
+    t = t_(d)
+    sq = np.sign(np.sin(2 * np.pi * 140 * t)) + 0.6 * np.sign(np.sin(2 * np.pi * 147 * t))
+    gate = (np.sin(2 * np.pi * 9 * t) > -0.3).astype(float)
+    x = lowpass(sq * gate, 1800) * np.clip(t * 200, 0, 1) * np.exp(-t * 2)
+    return fade_out(x, 0.03)
+
+
+def glitch(d=0.45):
+    n = int(SR * d)
+    x = np.zeros(n)
+    pos = 0
+    while pos < n:
+        ln = int(SR * rng.uniform(0.015, 0.06))
+        kind = rng.integers(3)
+        tt = np.arange(ln) / SR
+        if kind == 0:
+            seg = np.sign(np.sin(2 * np.pi * rng.uniform(200, 2000) * tt))
+        elif kind == 1:
+            seg = highpass(rng.standard_normal(ln), 1500)
+        else:
+            seg = np.round(np.sin(2 * np.pi * rng.uniform(80, 600) * tt) * 3) / 3
+        x[pos:pos + ln] = seg[:max(0, n - pos)] * rng.uniform(0.4, 1.0)
+        pos += ln + int(SR * rng.uniform(0, 0.02))
+    return fade_out(x, 0.02)
+
+
+def shutter(d=0.25):
+    t = t_(d)
+    def clack(on, a):
+        e = np.exp(-np.clip(t - on, 0, None) * 90) * (t >= on)
+        return highpass(rng.standard_normal(len(t)), 1200) * e * a
+    body = lowpass(rng.standard_normal(len(t)), 700) * np.exp(-t * 60) * 0.5
+    return fade_out(clack(0.0, 1.0) + clack(0.09, 0.7) + body, 0.01)
+
+
+def scratch(d=0.5):
+    t = t_(d)
+    speed = np.interp(t, [0, 0.12, 0.25, 0.5], [0.2, 1.6, -1.2, 0.3])
+    ph = np.cumsum(speed) / SR
+    x = bandsweep(rng.standard_normal(len(t)), 600, 2500, q=1.0) * 0.6
+    tone = np.sin(2 * np.pi * 900 * ph * 3) * 0.5
+    e = np.abs(speed) / 1.6
+    return fade_out((x + tone) * e, 0.03)
+
+
 SOUNDS = {
     "whoosh": lambda: whoosh(),
     "whoosh_soft": lambda: whoosh(0.35, 500, 2500, 0.5) * 0.8,
@@ -225,6 +285,11 @@ SOUNDS = {
     "mouse_click": mouse_click,
     "notify": notify,
     "beep": beep,
+    "coin": coin,
+    "error": error,
+    "glitch": glitch,
+    "shutter": shutter,
+    "scratch": scratch,
 }
 
 

@@ -289,6 +289,86 @@
    "avoid": "anything else",
    "vol": 0.4,
    "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "coin",
+   "file": "synth/coin.wav",
+   "category": "misc",
+   "duration": 0.6,
+   "tags": [
+    "money",
+    "price",
+    "counter"
+   ],
+   "mood": "bright, rewarding",
+   "use": "a price, earning or money counter lands on its final number",
+   "avoid": "anything not about money",
+   "vol": 0.35,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "error",
+   "file": "synth/error.wav",
+   "category": "notification",
+   "duration": 0.5,
+   "tags": [
+    "wrong",
+    "mistake",
+    "myth"
+   ],
+   "mood": "buzzy, negative",
+   "use": "a mistake, myth or failed attempt (red X); put a ding on the fix right after",
+   "avoid": "positive moments; more than one per 20 s",
+   "vol": 0.3,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "glitch",
+   "file": "synth/glitch.wav",
+   "category": "misc",
+   "duration": 0.45,
+   "tags": [
+    "tech",
+    "reveal",
+    "digital"
+   ],
+   "mood": "digital, edgy",
+   "use": "icons / logos / screens resolving from pixelated or scrambled; AI and tech moments",
+   "avoid": "calm or warm styles; over speech-heavy moments",
+   "vol": 0.3,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "shutter",
+   "file": "synth/shutter.wav",
+   "category": "click",
+   "duration": 0.25,
+   "tags": [
+    "photo",
+    "screenshot",
+    "focus"
+   ],
+   "mood": "crisp, mechanical",
+   "use": "a screenshot appears, a photo is taken, focus brackets lock onto a person",
+   "avoid": "general transitions",
+   "vol": 0.4,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
+  },
+  {
+   "id": "scratch",
+   "file": "synth/scratch.wav",
+   "category": "misc",
+   "duration": 0.5,
+   "tags": [
+    "comedy",
+    "stop",
+    "freeze"
+   ],
+   "mood": "comic, abrupt",
+   "use": "a freeze-frame comedy stop or 'wait, what?' correction",
+   "avoid": "serious content; more than once per video",
+   "vol": 0.4,
+   "license": "CC0 - synthesized by scripts/gen_sfx.py"
   }
  ]
 }

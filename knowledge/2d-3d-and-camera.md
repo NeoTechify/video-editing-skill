@@ -1,5 +1,8 @@
 # 2D and 3D techniques, and camera movement inside graphics
 
+The camera rules in depth (always drifting, big moves, overlap, zoom in log space, parallax, follow, shake, comfort
+limits, social patterns): [motion-physics.md](motion-physics.md) section 9; code in `templates/remotion/src/motion.ts`.
+
 ## 2D (default)
 
 Flat layers moved in x/y/scale/rotation/opacity/blur. Fast to render, always readable. 95 % of explainer

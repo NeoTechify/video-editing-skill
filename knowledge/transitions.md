@@ -1,5 +1,8 @@
 # Scene transitions
 
+How to make a transition seamless (cut at peak speed, keep the direction, ease-in out / ease-out in, on the downbeat)
+and a catalogue of 13 types: [motion-physics.md](motion-physics.md) section 11.2.
+
 Most professional talking-head edits use **hard cuts**. A transition must mean something (time passes, a new
 section, a change of place) or carry energy (shorts, hype). Default in the engine: 8-frame dissolve between
 graphics and face, hard cuts between graphics, face card grows to full screen after a split.

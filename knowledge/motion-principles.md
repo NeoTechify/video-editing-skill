@@ -1,5 +1,9 @@
 # Motion principles: timing, easing, pacing
 
+The short version. The full rulebook (exact curves, springs and bounce physics, overlap and stagger, the beat grid,
+camera, motion blur, transitions, checks) is [motion-physics.md](motion-physics.md); its code is
+`templates/remotion/src/motion.ts`. GSAP names: `power1` = quad, `power2` = cubic, `power3` = quart, `power4` = quint.
+
 ## Timing (at 30 fps)
 
 | move | duration | frames |
