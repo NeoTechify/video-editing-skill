@@ -30,8 +30,13 @@ for 16:9 and shrink it. Lessons from real shorts that came out "generic":
 - **Graphics fill the frame**: every full-screen graphic uses 80-90 % of the width; titles 80-110 px, items 48-64 px,
   labels never under 36 px on a 1080 px wide frame. A card that covers a fifth of the screen with 25 px text on a
   white page is unreadable on a phone and looks empty. If a graphic has 2 items, make them huge, not small.
-- **Speaker + graphic**: graphic on the top half (0-48 %), speaker on the bottom half full width (52-100 %), never
-  the speaker in a small card with empty space around it.
+- **Speaker + graphic** (the look of top creators' shorts): graphic in the top half; under it the caption line;
+  the speaker in a rounded card (radius 36-44, width 80-88 % of the frame, aspect about 1:1.05, bottom margin
+  60-90 px). The card shows the WHOLE vertical frame scaled down (scale the source to the card width and crop
+  only a little top / bottom), so the speaker is seen from above the head to the chest, like the full shot,
+  just smaller. Keep 5-8 % headroom: the head never touches or leaves the card edge. Never a face-only crop
+  in the card, never a zoom inside the card. The same rule for any "screen inside the edit" (an editor preview
+  monitor, a phone mockup): it shows the full shot scaled down, never a tight crop of the face.
 - **Captions**: `"mode": "pop"`, `"canvas": "1080x1920"`, size 95-110, uppercase, outline 6-8, 1-3 words
   (`max_chars` 14), key words in the accent colour and bigger; placed at 60-68 % of the height (`margin_v` 560-700),
   never over the face. Plain thin white words in the middle are the "generic" look.

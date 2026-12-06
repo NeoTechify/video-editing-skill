@@ -37,6 +37,9 @@ nothing (`"voice": "original"`). Do it in this order and report what changed (an
    Decide like an editor, not a formula: a deliberate slow line (emotion, a big reveal, a key number) stays slow;
    hype, lists and "how to" steps can go faster. Put those choices in `pace_rules.json`
    (`[{"say": "words of the line", "speed": 1.0, "why": "emotional"}]`) and pass `--rules`. Preview with `--dry`.
+   For shorts and hype edits use `--preset punchy` (more presence and air, denser compression, stronger
+   emphasis): a voice that is "even but flat" is not finished. Compare `energetic` and `punchy` on the hook and
+   pick the one that sounds forward and alive without harshness.
 4. **Energy comes from delivery and edit together**: shorter pauses (rough cut), pacing (step 3), levelling and
    emphasis (step 2), and then graphics, punch-ins and sound landing on the stressed words. Never pitch-shift or
    over-compress to fake energy.

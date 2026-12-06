@@ -68,6 +68,7 @@ graphic types and a handful of sounds. Never add a graphic or a sound to show th
 |---|---|---|
 | the first line (hook) | bold caption or kinetic text | `riser` -> `hit` (the biggest sound of the video) |
 | the main topic named for the first time ("today: Claude") | topic word behind the speaker (`behind`, once) | `whoosh_soft` -> `boom` + `hit` on the landing |
+| a product / brand named as the big reveal (and no clean cut-out for `behind`) | "brand drop": its own full-screen scene. The 3D logo falls from above the frame fast (gravity, `inQuad`, 8-10 f), hits a floor with a squash, a ring of white dust / smoke bursts out sideways (particles, 0.6 s, fading), camera shake 6 f; then the name rises letter by letter under it (`outBack`, 2 f stagger). Back to the speaker with the zoom-out-in pattern | `whoosh_soft` while falling, `boom` + `hit` on the impact, `shimmer` as the name rises |
 | "it built / edited the whole video / timeline" (a tool doing the work) | the speaker shrinks into the preview monitor of an editor UI; a mouse cursor drags clips (captions, graphics, b-roll, SFX) onto tracks on their words, the playhead runs, a "done" toast; the monitor grows back to full screen (custom Remotion scene) | `mouse-click` + `pop` per drop, `ding` on done |
 | "there are 3 / 5 things..." | card grid or agenda | `whoosh_soft` + `pop` per item |
 | a number ("90%", "$2,000", "10 hours") | number counter | `tick` -> `ding`, money -> `coin` |

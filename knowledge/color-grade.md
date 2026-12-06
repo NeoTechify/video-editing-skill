@@ -14,6 +14,20 @@ Graphics are designed in their final colours; grade only the camera footage (pla
 - `lift`: extra curve inside a soft ellipse (pixels in 1920x1080) - brightens a face without the wall. Keep it
   neutral above ~0.75 or the background glows.
 
+## Look: white cinematic (clean, bright, filmic)
+
+For bright rooms and light-themed edits (white / cream graphics). The skin stays natural, whites are soft (never
+clipped), the image has a gentle filmic roll-off instead of a flat phone look:
+```json
+"grade": {"curves": "0/0.03 0.2/0.21 0.5/0.53 0.8/0.84 1/0.97",
+          "balance": "rs=-0.01:bs=0.02:rm=0.01:bm=-0.005:rh=0.02:bh=-0.01"}
+```
+- lifted blacks (0.03) and soft whites (0.97): filmic, not crushed or clipped;
+- warm, creamy highlights, slightly cool shadows (depth without a colour cast);
+- then, on the finished frame: saturation 0.94 (`eq=saturation=0.94`), a very light vignette (8 %), fine grain 3 %
+  and optional soft bloom on highlights (blur 20 px of the top 10 % luminance at 8 % opacity).
+Check skin on a still: it must stay warm and natural, never orange or grey.
+
 ## Order of work
 
 1. Correct: exposure (face around 55-70 % luma on light skin, 40-55 % on dark skin - judge by eye), white balance

@@ -7,6 +7,15 @@ Most professional talking-head edits use **hard cuts**. A transition must mean s
 section, a change of place) or carry energy (shorts, hype). Default in the engine: 12-frame (0.4 s) dissolve
 between graphics and face, hard cuts between graphics, face card grows to full screen after a split.
 
+## The zoom-out in, zoom-in out pattern (shorts, high energy)
+
+The most engaging default for speaker <-> graphic edits in shorts. Every speaker scene ENTERS by pulling back
+(the shot starts at 1.12 and eases to 1.0 in 12 f, `outExpo`, with 4 f of motion blur) and LEAVES by pushing in
+(1.0 -> 1.15 in 8 f, `inCubic`, motion blur) straight into the next scene, which itself starts slightly zoomed
+(1.08 -> 1.0) so the movement carries across the cut. One `whoosh` on each cut frame (vary them).
+Graphic scenes do the same in their own space: in = scale up from 0.9 with blur, out = scale to 1.1 + fade.
+Never a plain hard switch from a graphic to the speaker.
+
 ## Smooth, never "slammed"
 
 A scene change feels abrupt ("it just jumps") when the frame changes with nothing carrying the eye. Check every

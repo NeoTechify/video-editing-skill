@@ -890,7 +890,7 @@ def cmd_assemble(plan, draft=False, preview=None, captions=True):
     # c. stack the layers
     voice = src
     v = plan.get("voice")
-    if v in ("energy", "energetic", "natural", "podcast"):            # polish the voice now (scripts/audio.py), pitch kept
+    if v in ("energy", "energetic", "natural", "podcast", "punchy"):            # polish the voice now (scripts/audio.py), pitch kept
         import audio as audio_mod
         preset = "energetic" if v == "energy" else v
         voice = os.path.join(work, f"voice_{preset}.wav")

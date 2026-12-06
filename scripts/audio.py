@@ -1,7 +1,7 @@
 """Voice polish: cleaner, clearer, more energetic, loudness-normalised. Pitch and timing never change.
 
 usage:
-  python scripts/audio.py enhance IN(video|audio) OUT.wav [--preset natural|energetic|podcast] [--lufs -14] [--no-denoise]
+  python scripts/audio.py enhance IN(video|audio) OUT.wav [--preset natural|energetic|podcast|punchy] [--lufs -14] [--no-denoise]
                                   [--no-level]
   python scripts/audio.py check   IN OUT.wav          # proves pitch / timing did not move, prints loudness + tone change
   python scripts/audio.py report  IN [--transcript T.json]   # sentence by sentence: too loud / too quiet / too slow / too fast
@@ -35,6 +35,7 @@ PRESETS = {
     "natural":   (10,     -1.5, 1.5,     1.0, 2.0,   0.0,      0.7),
     "energetic": (12,     -2.0, 2.5,     1.5, 2.8,   0.25,     0.85),
     "podcast":   (15,     -2.5, 2.0,     1.0, 3.2,   0.15,     0.85),
+    "punchy":    (12,     -2.5, 3.5,     2.0, 3.5,   0.35,     0.9),    # shorts / hype: forward, bright, dense
 }
 
 
