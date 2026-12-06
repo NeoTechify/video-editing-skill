@@ -12,7 +12,7 @@ with FFmpeg, Whisper, HyperFrames and Remotion, all running locally on your mach
 ## What it does
 
 - **Rough cut**: removes silences, filler words, stutters, repeated words and bad takes (word-level Whisper timestamps).
-- **Voice**: cleaner, more energetic, evenly loud (-14 LUFS) voice, **without changing the pitch**. Optional speed-up that keeps the pitch.
+- **Voice**: every sentence brought to one even level (no more loud and quiet parts), cleaner and more energetic, -14 LUFS, **without changing the pitch**; dragging sentences sped up and rushed ones slowed, one by one, pitch kept.
 - **Motion graphics placed on the words**: kinetic typography, titles, chapter lists, icon cards, comparisons,
   checklists, stats that count up, roadmaps, animated charts, typed prompts, name cards, lower lines, call-to-action pills.
 - **Motion physics**: a full rulebook for how things move (easing chosen by feeling, springs and real bounce,

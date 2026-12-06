@@ -5,6 +5,7 @@ usage: python scripts/qc.py VIDEO [--plan PLAN.json] [--target -14] [--json OUT.
 Checks (PASS / WARN / FAIL):
   format     resolution, frame rate, duration, has audio
   loudness   integrated loudness within +-1 LU of the target (-14 LUFS for YouTube/shorts), true peak <= -1 dBTP
+  voice      sentences at an even level (phrase loudness spread <= 3.5 dB)
   black      black frames longer than 0.15 s (a missing clip or a gap between graphics)
   freeze     frozen picture longer than 3 s (a stuck graphic; a deliberate still is fine - say so)
   silence    audio silences longer than 1.5 s (a cut that dropped the voice)
@@ -42,6 +43,13 @@ def qc(video, plan_path=None, target=-14.0):
         l = loudness(video)
         ok = l["lufs"] is not None and abs(l["lufs"] - target) <= 1.0 and (l["peak"] or -99) <= -0.9
         add("loudness", "PASS" if ok else "WARN", f"{l['lufs']} LUFS (target {target}), true peak {l['peak']} dBTP, range {l['lra']} LU")
+        try:
+            import audio as audio_mod
+            sp = audio_mod.spread(audio_mod.read(video))
+            add("voice", "PASS" if sp <= 3.5 else "WARN", f"phrase loudness spread {sp:.1f} dB (even <= 2.5; above 3.5 some sentences "
+                "are clearly louder or quieter: audio.py enhance levels them)")
+        except Exception as ex:   # numpy missing etc.: skip, never break QC
+            add("voice", "WARN", f"could not measure ({ex})")
         sil = [(a, b) for a, b in spans(detect(video, af="silencedetect=n=-45dB:d=1.5"), "silence_start", "silence_end")]
         add("silence", "PASS" if not sil else "WARN", f"{len(sil)} silences > 1.5 s" + (f": {[(round(a, 1), round(b or info['duration'], 1)) for a, b in sil[:6]]}" if sil else ""))
     blk = [(a, b) for a, b in spans(detect(video, vf="blackdetect=d=0.15:pic_th=0.97"), "black_start", "black_end") if not (a < 0.05)]

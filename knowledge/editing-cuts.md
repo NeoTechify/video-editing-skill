@@ -40,7 +40,7 @@ Footage is upscaled 2x before zooming; above 1.25 on 1080p footage it gets soft.
   shot at 50-120 fps; 24-30 fps footage slowed below 0.7 stutters (use 0.75-1.0 or leave it).
 - Speed ramp (fast -> slow on the action moment): split the b-roll into two beats, e.g. 2.0x then 0.5x, with a
   whoosh on the change.
-- Never change the speed of the talking voice in a ramp. Whole-video speed-up for a slow speaker: `roughcut.py speed` (pitch kept, 1.05-1.2).
+- Never change the speed of the talking voice in a ramp. Pacing the talk: `roughcut.py pace` speeds dragging sentences one by one (pitch kept; `--base 1.05-1.15` for a slow speaker overall), `roughcut.py speed` changes the whole video.
 
 ## Cutting on action and on the beat
 

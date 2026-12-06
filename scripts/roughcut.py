@@ -5,6 +5,8 @@ usage:
   python scripts/roughcut.py render VIDEO OUT_DIR/cuts.json OUT.mp4
   python scripts/roughcut.py apply  VIDEO TRANSCRIPT.json OUT_DIR     # plan + render in one go (still read cuts.txt!)
   python scripts/roughcut.py speed  VIDEO 1.15 OUT.mp4                 # whole video faster, pitch kept (atempo)
+  python scripts/roughcut.py pace   VIDEO TRANSCRIPT.json OUT_DIR [--base 1.0] [--max 1.25] [--min 0.92]
+                                    [--rules pace_rules.json] [--dry]   # sentence by sentence speed, pitch kept
 
 plan writes:
   OUT_DIR/cuts.json            {"keep": [[a, b], ...], "removed": [{"a", "b", "why", "text"}]}  <- edit this to undo a cut
@@ -186,6 +188,102 @@ def speed(video, factor, out):
     print(f"x{sp} -> {out} ({duration(video):.1f}s -> {duration(out):.1f}s)")
 
 
+def pace_plan(tr, base=1.0, fmax=1.25, fmin=0.92, rules=None):
+    """one speed factor per sentence: slow sentences (against the speaker's own median rate, so any language works)
+    are sped up toward the median, rushed ones slowed a little; `base` speeds the whole video on top.
+    rules: [{"say": "words in the sentence" | "at": seconds, "speed": 0.95, "why": "emotional line"}] override."""
+    segs = [s_ for s_ in tr["segments"] if s_.get("words")]
+    rates = [len(s_["words"]) / max(0.3, s_["words"][-1]["e"] - s_["words"][0]["s"]) for s_ in segs]
+    if not rates:
+        return []
+    med = sorted(rates)[len(rates) // 2]
+    out = []
+    for s_, r in zip(segs, rates):
+        f = 1.0
+        if len(s_["words"]) >= 3:
+            if r < 0.88 * med: f = min(fmax, (0.97 * med) / r)          # dragging: bring it close to the median
+            elif r > 1.3 * med: f = max(fmin, (1.2 * med) / r)          # rushed: slow down a touch
+        f *= base
+        why = "slow" if f > base * 1.02 else "rushed" if f < base * 0.98 else ""
+        for ru in rules or []:
+            hit = ("say" in ru and ru["say"].lower() in s_.get("text", "").lower()) or \
+                  ("at" in ru and s_["words"][0]["s"] - 0.05 <= float(ru["at"]) <= s_["words"][-1]["e"] + 0.05)
+            if hit:
+                f, why = float(ru["speed"]), ru.get("why", "rule")
+        out.append({"a": s_["words"][0]["s"], "b": s_["words"][-1]["e"], "rate": round(r / med, 2),
+                    "speed": round(max(0.5, min(2.0, f)), 3), "why": why, "text": s_.get("text", "")})
+    for i in range(1, len(out)):                                         # no jumps: neighbours differ by <= 0.2
+        p_, c = out[i - 1]["speed"], out[i]["speed"]
+        if abs(c - p_) > 0.2 and out[i]["why"] in ("", "slow", "rushed"):
+            out[i]["speed"] = round(p_ + (0.2 if c > p_ else -0.2), 3)
+    return out
+
+
+def pace(video, transcript, out_dir, base=1.0, fmax=1.25, fmin=0.92, rules_path=None, dry=False):
+    """speed each sentence on its own (atempo: pitch kept) so slow, dragging parts move and the whole talk keeps an
+    even, engaging rhythm. Writes OUT_DIR/paced.mp4 and OUT_DIR/transcript_paced.json (words moved to the new times)."""
+    tr = load(transcript)
+    rules = load(rules_path) if rules_path else None
+    sents = pace_plan(tr, base, fmax, fmin, rules)
+    D = duration(video)
+    if not sents:
+        sys.exit("!! no sentences with word times in the transcript")
+    # pieces: boundaries in the middle of the pause between sentences, so the speed changes where nobody speaks
+    bounds = [0.0] + [round((sents[i]["b"] + sents[i + 1]["a"]) / 2, 3) for i in range(len(sents) - 1)] + [D]
+    pieces = [[bounds[i], bounds[i + 1], sents[i]["speed"]] for i in range(len(sents))]
+    merged = []
+    for a, b, f in pieces:                                               # join equal neighbours (fewer joins)
+        if merged and abs(merged[-1][2] - f) < 0.005:
+            merged[-1][1] = b
+        else:
+            merged.append([a, b, f])
+    print(f"pace: {len(sents)} sentences, base x{base}")
+    for s_ in sents:
+        if abs(s_["speed"] - 1) > 0.005:
+            print(f"  {s_['a']:7.1f}s  rate {s_['rate']:.2f}x -> speed x{s_['speed']:.2f}  {s_['why']:<8} {s_['text'].strip()[:60]}")
+    os.makedirs(out_dir, exist_ok=True)
+    save({"source": os.path.abspath(video), "base": base, "sentences": sents, "pieces": merged},
+         os.path.join(out_dir, "pace.json"))
+    # words on the new timeline
+    offs, t = [], 0.0
+    for a, b, f in merged:
+        offs.append((a, b, f, t)); t += (b - a) / f
+    def move(x):
+        for a, b, f, o in offs:
+            if a - 1e-3 <= x <= b + 1e-3:
+                return round(o + (min(max(x, a), b) - a) / f, 3)
+        return round(x, 3)
+    segs = []
+    for s_ in tr["segments"]:
+        ws = [dict(w, s=move(w["s"]), e=move(w["e"])) for w in s_.get("words", [])]
+        segs.append(dict(s_, start=ws[0]["s"] if ws else move(s_["start"]), end=ws[-1]["e"] if ws else move(s_["end"]), words=ws))
+    save(dict(tr, segments=segs, paced_from=os.path.basename(video)), os.path.join(out_dir, "transcript_paced.json"))
+    print(f"length {D:.1f}s -> {t:.1f}s")
+    if dry:
+        return
+    info = probe(video)
+    fps = (info.get("video") or {}).get("fps") or 30
+    has_v, has_a = bool(info.get("video")), bool(info.get("audio"))
+    fc, cat = [], ""
+    for i, (a, b, f) in enumerate(merged):
+        at = f"atempo={f}" if 0.5 <= f <= 2 else f"atempo={f ** 0.5},atempo={f ** 0.5}"
+        if has_v:
+            fc.append(f"[0:v]trim=start={a}:end={b},setpts=(PTS-STARTPTS)/{f},fps={fps}[v{i}]")
+        if has_a:
+            fc.append(f"[0:a]atrim=start={a}:end={b},asetpts=PTS-STARTPTS,{at}[a{i}]")
+        cat += (f"[v{i}]" if has_v else "") + (f"[a{i}]" if has_a else "")
+    fc.append(cat + f"concat=n={len(merged)}:v={int(has_v)}:a={int(has_a)}" + ("[v]" if has_v else "") + ("[a]" if has_a else ""))
+    gp = os.path.join(out_dir, "pace.ffgraph")
+    open(gp, "w", encoding="utf-8").write(";\n".join(fc))
+    out = os.path.join(out_dir, "paced.mp4")
+    ffmpeg("-i", video, *filter_script_args(gp), *(["-map", "[v]"] if has_v else []), *(["-map", "[a]"] if has_a else []),
+           *(["-r", f"{fps}", "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p"] if has_v else []),
+           *(["-c:a", "aac", "-b:a", "256k"] if has_a else []), "-movflags", "+faststart", out)
+    os.remove(gp)
+    print(f"paced -> {out} ({duration(out):.1f}s) + transcript_paced.json")
+    return out
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) < 4:
@@ -198,6 +296,9 @@ if __name__ == "__main__":
             render(a[1], os.path.join(a[3], "cuts.json"), os.path.join(a[3], base + "_roughcut.mp4"))
     elif a[0] == "speed":
         speed(a[1], a[2], a[3])
+    elif a[0] == "pace":
+        pace(a[1], a[2], a[3], float(arg(a, "--base", 1.0)), float(arg(a, "--max", 1.25)), float(arg(a, "--min", 0.92)),
+             arg(a, "--rules"), "--dry" in a)
     elif a[0] == "render":
         render(a[1], a[2], a[3])
     else:

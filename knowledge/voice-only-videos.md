@@ -17,7 +17,9 @@ Work in `W = PROJECT/preview/<name>/` as usual.
 2. **Transcribe** `W/source.mp4` (`transcribe.py`, `--lang` for non-English). Read all of it.
 3. **Rough cut** (`roughcut.py plan` / `render`): remove long pauses, retakes, "umm"s. A voice-only video tolerates
    even less dead air than a face video: keep pauses under ~0.4 s except before a big reveal.
-4. **Voice**: `audio.py enhance` (`natural` for a good mic, `podcast` for two voices). Pitch unchanged, as always.
+4. **Voice** (even more important with no face): `audio.py report`, then `roughcut.py pace` for dragging or rushed
+   sentences, then `audio.py enhance` to level every phrase (`natural` for a good mic, `podcast` for two voices).
+   Pitch unchanged, as always. See "Voice delivery" in `sound-design.md`.
 5. **Tag every sentence** (hook, list, number, tool, step, story, problem, fix, opinion, cta) and give each one a
    graphic from `knowledge/graphics-and-sound-cues.md`. That cue sheet is the main tool for this kind of video.
 6. **Write the plan** with `"faceless": true`:

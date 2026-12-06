@@ -19,6 +19,28 @@ graphics and face, hard cuts between graphics, face card grows to full screen af
 | flash / white frame | 1-2 frames | before a big reveal, max once | custom |
 | glitch | 0.2-0.4 s | tech/gaming tone only | HyperFrames registry |
 
+## Transition pass (do it for every plan)
+
+Defaults only dissolve between full-screen graphics and the face. Good transitions are chosen. Before rendering,
+list every scene change in the plan and decide each one:
+
+1. **What does this change mean?** Same idea continues -> hard cut (or the face card morph). New section / chapter
+   -> a motivated transition (zoom-through, wipe, push, card shrink) with a `whoosh` or `swoosh_up` on its peak.
+   A reveal or hook payoff -> riser into a flash or a punch. A change of place or time -> dissolve or whip.
+2. **One house set**: pick 1-2 transition types for sections plus hard cuts/dissolves for everything else, and use
+   them the same way every time (the 3 + 1 rule: the fourth may be bigger).
+3. **Timing**: the transition sits between words (never mid-word), in or just after a pause; its peak lands on a
+   phrase start; length fast 1/2 beat, medium 1, slow 2 (`motion-physics.md` 7.10). Before a big one, a 0.2-0.3 s
+   pause in the voice (keep it in the rough cut).
+4. **Motion**: outgoing side ease-in, incoming side ease-out, cut at peak speed with blur, same direction across the
+   cut, the frame never stops (`motion-physics.md` 11.2).
+5. **Sound**: every non-cut transition gets exactly one sound on its peak (`whoosh` family, `shutter` for screenshot
+   cuts, `glitch` only for tech); hard cuts get none. Vary repeated whooshes.
+6. **Write it down**: add `"note": "transition: zoom-through into chapter 2"` on the beat that starts after it, set
+   the plan's `transition` (frames of dissolve, 0 = hard cuts), and give section-start beats the transition sound in
+   `sfx` if the default does not fit.
+7. **Check after assembling**: the flash check says `clean`, and the stills around each change look intended.
+
 Rules:
 - One or two transition types per video, used consistently. Fancy transitions between every shot = amateur.
 - The sound effect belongs to the transition's peak (whoosh starts ~0.1 s before the visual peak).

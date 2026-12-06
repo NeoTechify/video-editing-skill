@@ -111,10 +111,18 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    Undo wrong cuts in `W/cuts.json` (retake detection can be wrong), then
    `python SKILL_DIR/scripts/roughcut.py render RAW W/cuts.json W/cut.mp4`. From now on `W/cut.mp4` and
    `W/transcript_cut.json` are the source (no second Whisper pass needed). Skip if the user says the raw is clean.
-   Slow speaker (< ~160 wpm)? `roughcut.py speed W/cut.mp4 1.1 W/cut_fast.mp4` (pitch kept) and re-transcribe.
-4. **Voice**: `python SKILL_DIR/scripts/audio.py enhance W/cut.mp4 W/voice.wav --preset energetic` then
-   `audio.py check W/cut.mp4 W/voice.wav` - pitch must be unchanged (within +-10 cents), timing 0 ms.
-   Presets: `natural` (already good mic), `energetic` (default for YouTube), `podcast`. -14 LUFS default.
+   Slow or uneven pace is handled sentence by sentence in step 4b (`roughcut.py pace`, no new transcription needed).
+4. **Voice (required, never skip)**: the voice must come out even, energetic and well paced - follow
+   "Voice delivery" in `knowledge/sound-design.md`:
+   a. `python SKILL_DIR/scripts/audio.py report W/cut.mp4 --transcript W/transcript_cut.json` - finds sentences said
+      too loud / too quietly / too slowly / too fast.
+   b. SLOW or FAST sentences (or a slow speaker overall): `python SKILL_DIR/scripts/roughcut.py pace W/cut.mp4
+      W/transcript_cut.json W/pace [--base 1.05] [--rules W/pace_rules.json]` - speeds each sentence on its own,
+      pitch kept. From now on use `W/pace/paced.mp4` and `W/pace/transcript_paced.json`.
+   c. `python SKILL_DIR/scripts/audio.py enhance <source> W/voice.wav --preset energetic` - levels every phrase to one
+      loudness, polishes, -14 LUFS; the phrase spread it prints must end <= 2.5 dB. Then `audio.py check` - pitch
+      unchanged (within +-10 cents). Presets: `natural` (good mic), `energetic` (default for YouTube), `podcast`.
+   d. Set plan `"voice": "W/voice.wav"`. `engine.py check` flags a plan without a voice pass.
 5. **Plan**: write `W/edit_plan.json` with `"style"` = the profile learned in step 2 (built-in only when there
    were no references) - format in `knowledge/edit-plan.md`, full example in
    `templates/edit_plan.example.json`. Rules you MUST follow: `knowledge/pacing-and-face-time.md`.
@@ -122,6 +130,8 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    sound on the graphic's first frame, the biggest sound only for the hook and the reveal).
    Read the guides you need for the scene choices (typography, motion, infographics, transitions, b-roll...).
    Voice only (no face)? `"faceless": true` and `knowledge/voice-only-videos.md`; skip the face step below.
+   **Transitions are planned, not left to defaults**: go through every scene change and choose its transition with
+   `knowledge/transitions.md` ("Transition pass"): what it means, its type, its length on the beat, its sound.
    Find the face position: `python SKILL_DIR/scripts/reframe.py face W/cut.mp4` -> plan `face`.
    Then `python SKILL_DIR/scripts/engine.py check W/edit_plan.json` and fix every `!!` line.
 6. **Graphics**: `python SKILL_DIR/scripts/engine.py render W/edit_plan.json` (one clip per beat in `W/clips/`;
@@ -141,8 +151,9 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
 11. **QC**: `python SKILL_DIR/scripts/qc.py PROJECT/export/<name>.mp4 --plan W/edit_plan.json` must not FAIL;
     then `engine.py stills W/edit_plan.json` and LOOK at every still. Never report "done" from a success line alone.
 12. **Report** to the user: the full path of every finished file in `PROJECT/export/` (16:9 and 9:16), which style
-    was used (and that it came from their references), and a timed list of the graphics ("0:12 stat: 3x faster ...")
-    so they can ask for changes by time.
+    was used (and that it came from their references), what was done to the voice (levelling spread before -> after,
+    which sentences were sped up or slowed, loudness), which transitions were used where, and a timed list of the
+    graphics ("0:12 stat: 3x faster ...") so they can ask for changes by time.
 
 ## 4. Revisions
 
