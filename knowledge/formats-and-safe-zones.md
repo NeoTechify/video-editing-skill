@@ -20,6 +20,27 @@
 - right ~12 % (130 px) from 40 % to 85 % height: like/comment/share buttons.
 Keep all text and faces inside x 64-950, y 230-1440. `reframe.py` puts captions at ~30 % from the bottom.
 
+## Native vertical edits (the raw is already 9:16)
+
+When the footage itself is vertical (a phone or a vertical camera), edit at 1080x1920 from the start; never design
+for 16:9 and shrink it. Lessons from real shorts that came out "generic":
+- **Framing**: show the speaker from the head to at least the middle of the chest, better to the belly. Vertical
+  footage is usually framed tight already, so zooms must stay small: `max_zoom` 1.04-1.08, `camera_strength` 0.6-0.8,
+  punch-ins 1.04-1.06 and short (1-2 s, then back to wide). A head-and-neck crop for most of the video is wrong.
+- **Graphics fill the frame**: every full-screen graphic uses 80-90 % of the width; titles 80-110 px, items 48-64 px,
+  labels never under 36 px on a 1080 px wide frame. A card that covers a fifth of the screen with 25 px text on a
+  white page is unreadable on a phone and looks empty. If a graphic has 2 items, make them huge, not small.
+- **Speaker + graphic**: graphic on the top half (0-48 %), speaker on the bottom half full width (52-100 %), never
+  the speaker in a small card with empty space around it.
+- **Captions**: `"mode": "pop"`, `"canvas": "1080x1920"`, size 95-110, uppercase, outline 6-8, 1-3 words
+  (`max_chars` 14), key words in the accent colour and bigger; placed at 60-68 % of the height (`margin_v` 560-700),
+  never over the face. Plain thin white words in the middle are the "generic" look.
+- **Hook (first 3-5 s)**: something big happens in the first second (topic word behind the speaker, a punch-in on
+  the first stressed word, a pop caption, a sound); by 5 s the viewer has seen 3-4 visual changes.
+- **One theme**: do not switch from a light to a dark look in the middle unless it marks a clear chapter.
+- **Nothing still**: a graphic that holds for more than 2.5 s without a new item, a counter or a slow push is dead
+  air; split long holds or add the next item on its spoken word.
+
 ## Face auto-crop for 9:16
 
 `reframe.py vertical`: speaker shots are cropped around `face` (or tracked with `--track`); full-screen graphics

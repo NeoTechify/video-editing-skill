@@ -410,7 +410,7 @@ def caption_groups(plan, ws):
     if cur: groups.append(cur)
     merged = []   # a lone trailing word joins the group before it
     for g in groups:
-        if merged and len(g) == 1 and len(merged[-1]) <= maxw and g[0]["s"] - merged[-1][-1]["e"] < 0.3:
+        if merged and len(g) == 1 and len(merged[-1]) <= maxw and g[0]["s"] - merged[-1][-1]["e"] < 0.3                 and len(" ".join(x["w"] for x in merged[-1] + g)) <= maxc + 4:
             merged[-1] = merged[-1] + g
         else:
             merged.append(g)
@@ -445,18 +445,23 @@ def cmd_captions(plan, mov=False):
     accs = {norm(x) for x in cfg.get("acc_words", [])}
     size = cfg.get("size", 72); margin = cfg.get("margin_v", 105); font = cfg.get("font", "Inter SemiBold")
     outline = cfg.get("outline", 4.5); mode = cfg.get("mode", "reveal"); upper = cfg.get("uppercase", False)
+    shadow = cfg.get("shadow", 3 if mode == "pop" else 0)
+    if mode == "pop" and "font" not in cfg:
+        font = "Montserrat Thin ExtraBold"          # the family name inside assets/fonts/montserrat-latin-800-normal.ttf
+    cw, ch = (int(x) for x in str(cfg.get("canvas", plan.get("canvas", "1920x1080"))).lower().split("x"))   # the video's own size
+    side = 200 if cw > ch else 70
     box = cfg.get("box")      # e.g. "#000000" -> opaque box behind the words
     bstyle, back = (3, ass_color(box).replace("&H00", "&H40")) if box else (1, "&H00000000")
     head = f"""[Script Info]
 ScriptType: v4.00+
-PlayResX: 1920
-PlayResY: 1080
+PlayResX: {cw}
+PlayResY: {ch}
 WrapStyle: 2
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{font},{size},{ink},{ink},&H90000000,{back},0,0,0,0,100,100,-0.5,0,{bstyle},{outline},0,2,200,200,{margin},1
+Style: Cap,{font},{size},{ink},{ink},&H90000000,{back},{-1 if cfg.get("bold") else 0},0,0,0,100,100,-0.5,0,{bstyle},{outline},{shadow},2,{side},{side},{margin},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -486,6 +491,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             col = f"\\1c{acc}" if norm(w["w"]) in accs else ""
             if mode == "static":
                 parts.append(f"{{{col}}}{clean(w)}" if col else clean(w))
+            elif mode == "pop":          # shorts style: each word pops in on its syllable (70 -> 112 -> 100 %), key words bigger
+                big = 115 if col else 100
+                parts.append(f"{{\\1a&HFF&\\3a&HFF&\\4a&HFF&\\fscx70\\fscy70{col}\\t({a},{a + 40},\\1a&H00&\\3a&H00&\\4a&H60&)"
+                             f"\\t({a},{a + 90},\\fscx{big + 12}\\fscy{big + 12})\\t({a + 90},{a + 170},\\fscx{big}\\fscy{big})}}{clean(w)}")
             else:
                 parts.append(f"{{\\1a&HFF&\\3a&HFF&\\blur10{col}\\t({a},{b_},\\1a&H00&\\3a&H50&\\blur5)}}{clean(w)}")
         lines.append(f"Dialogue: 0,{ass_time(st)},{ass_time(en)},Cap,,0,0,0,,{{\\fad(0,120)}}" + " ".join(parts))
@@ -499,7 +508,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     if mov:
         dur = probe_dur(plan["source"])
         out = os.path.join(work, "captions.mov")
-        subprocess.run([need("ffmpeg"), "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=black@0.0:s=1920x1080:r={FPS}:d={dur},format=rgba",
+        subprocess.run([need("ffmpeg"), "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=black@0.0:s={cw}x{ch}:r={FPS}:d={dur},format=rgba",
                         "-vf", "subtitles=captions.ass:fontsdir=fonts:alpha=1", "-c:v", "prores_ks", "-profile:v", "4444",
                         "-pix_fmt", "yuva444p10le", out], cwd=work, check=True)
         print("captions alpha ->", out)
@@ -768,6 +777,7 @@ def speaker_vf(plan, face):
     if not z and not cam:
         return "format=yuv420p"
     zz = (z or "1") + (f"+{cam[0]}" if cam else "")
+    zz = f"min({zz},{float(plan.get('max_zoom', 1.25)):.3f})"        # framing floor: never closer than this (tight vertical footage: 1.06)
     dx, dy, roll = (cam[1], cam[2], cam[3]) if cam else ("0", "0", None)
     vf = "scale=3840:2160:flags=bicubic"
     if roll:
@@ -1152,7 +1162,7 @@ def main():
         return print(flash_frames(a[1]) or "clean")
     plan = load(a[1]); plan["_path"] = a[1]
     ov = prefs_mod.load_prefs().get("overrides", {})       # the user's saved settings fill what the plan leaves out
-    for k in ("sfx_volume", "transition", "fps", "lufs", "logo", "theme", "jumpcuts", "jumpcut_zoom", "camera", "camera_strength"):
+    for k in ("sfx_volume", "transition", "fps", "lufs", "logo", "theme", "jumpcuts", "jumpcut_zoom", "camera", "camera_strength", "max_zoom"):
         if k in ov:
             plan.setdefault(k, ov[k])
     if "voice_preset" in ov:

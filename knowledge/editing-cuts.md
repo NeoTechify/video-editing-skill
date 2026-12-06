@@ -53,7 +53,9 @@ one second what the video is about and looks expensive.
 - `t` = the start of the spoken word (from the transcript), so the slam lands ~0.2 s into it with the boom.
 - **Once per video** (the main topic, its first mention; maybe once more for a second big name in a long video).
   Not for every keyword: it stops being special.
-- Only on a speaker shot (no full-screen graphic over it), 2-3 s long, 1-2 words. `color` defaults to the style's
+- Only on a speaker shot (no full-screen graphic over it), 2-3 s long, 1-2 words. **Every letter must stay
+  inside the frame** (on 9:16 put two words on two lines and keep `width` <= 0.9); the head covers part of the word,
+  the frame edge never does. Make the landing hit hard: a short `cut` punch-in (1.05) on the same frame and the boom. `color` defaults to the style's
   accent; `width` (0.56 of the frame, so it also fits the 9:16 crop), `y` (0.30 = behind the head), `font`.
 - The person is cut out with `rembg` when it is installed (`pip install rembg`, best edges), otherwise with OpenCV
   GrabCut from the face position (works well on a calm background). Look at the stills: if the edges are poor,

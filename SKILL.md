@@ -183,6 +183,8 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    It mixes voice + SFX (+ ducked music), burns captions, applies zooms and layouts, and runs a flash check.
 10. **Shorts / 9:16** (if asked): `engine.py assemble W/edit_plan.json --no-captions`, then
     `python SKILL_DIR/scripts/reframe.py vertical W/final_nocaptions.mp4 PROJECT/export/<name>_9x16.mp4 --plan W/edit_plan.json`.
+    If the raw is already vertical, edit natively at 1080x1920 instead: `knowledge/formats-and-safe-zones.md`
+    "Native vertical edits" (framing to the chest, graphics that fill the width, `pop` captions).
     Whenever the speaker and a graphic / screen share the frame, the graphic goes on top and the speaker below
     (`reframe.py` does it for `split` / `pip`); layouts fade, never switch hard. Look at stills of the 9:16 too.
 11. **QC**: `python SKILL_DIR/scripts/qc.py PROJECT/export/<name>.mp4 --plan W/edit_plan.json` must not FAIL;

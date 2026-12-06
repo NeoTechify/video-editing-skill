@@ -37,6 +37,8 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
 | `vars` | CSS variables that recolour/refont any theme: `--bg --bg2 --card --card2 --line --ink --muted --acc --acc2 --ok --bad --display --body --dw` (display weight) `--caps` (`uppercase`/`none`) `--track` |
 | `fonts` | extra font files to load (Bangla, Hindi, brand fonts). Use the family in `vars` (`"--display": "\"Hind Siliguri\", sans-serif"`) and in `captions.font` |
 | `logo` | `"spark"` (generic drawn mark), `{"svg": "path.svg"}` or `{"img": "path.png"}` - brand kit |
+| `max_zoom` | framing floor: the speaker is never shown closer than this (default 1.25; tight vertical footage 1.04-1.08 so the chest stays in frame) |
+| `canvas` | the video's own size when it is not 1920x1080 (a native vertical edit: "1080x1920"); captions are laid out for it |
 | `camera` | the living camera on speaker shots: `gimbal` (default: slow push in / out + gentle float), `push`, `off` (default for faceless). `camera_strength` 0.5-1.5 |
 | `face` | where the speaker's face is (0-1). `reframe.py face` measures it. Centres punch-ins and the split/pip crop |
 | `fix` | misheard word -> correct word, applied to every word before planning text and captions |
@@ -48,7 +50,7 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
 | `transition` | frames each full-screen scene dissolves in/out over (default 12 = 0.4 s at 30 fps; 0 = hard cuts) |
 | `jumpcuts` | hide rough-cut jump cuts: the rough cut's `cuts.json`, or a list of join times in seconds; every other piece is framed tighter |
 | `jumpcut_zoom` | the tighter framing for `jumpcuts` (default 1.08) |
-| `captions` | `on`, `mode` (`reveal` word-by-word / `highlight` active word lit / `static`), `font`, `size`, `color`, `accent`, `uppercase`, `max_words`, `max_chars`, `margin_v`, `box` (hex colour for a box behind), `acc_words`, `skip` [[a, b]] |
+| `captions` | `on`, `mode` (`reveal` word-by-word / `highlight` active word lit / `pop` shorts style: bold, each word pops in, key words bigger and in the accent / `static`), `bold`, `shadow`, `canvas` ("1080x1920" for a vertical video), `font`, `size`, `color`, `accent`, `uppercase`, `max_words`, `max_chars`, `margin_v`, `box` (hex colour for a box behind), `acc_words`, `skip` [[a, b]] |
 | `pacing` | override the check targets (`face_max`, `side_min`, `graphics_min`, `max_still`, `max_bare`, `max_run`, `max_run_s`, `hook_s`) |
 
 ## Beats
