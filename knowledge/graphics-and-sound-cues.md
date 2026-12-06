@@ -46,6 +46,19 @@ A learned style (`user/styles/`) and the user's preferences win over this sheet:
 | **Freeze + record scratch** | comedy stop, "wait, what?", a self-correction | `broll` `still: true` of the frame (freeze) + a `pill` / `kinetic` label | `scratch` (once per video at most) |
 | **Error beat** (red X, myth busted) | a mistake, a myth, a failed attempt | `cards` / `checklist` item with `bad` / `state: cross`, or `compare` | `error` -> `ding` on the fix |
 | **Notification / message pop** | a message, an alert, a comment arriving | `pill` (`style` tag) or `cards` | `notify` |
+| **List chips with the active one lit** | a numbered framework ("3 elements of..."), explained one by one | `agenda` with `active` / `active_at` moving to the item being explained | `pop` per chip when the list appears; `click` (or `tick`) each time the highlight moves |
+| **Chapter card** ("Tool number two") | the start of each item in a list video | `title` with `kicker` ("Tool number") and the number as the accent | `whoosh` in + `pop` on the number; the same treatment for every chapter |
+| **Floating UI cards around the speaker** (profile card, stat badge, platform chips) | introducing yourself or a service: who, how long, how many, which platforms | `split` panel `cards` / `stat`, `pill` and `lowerline` over the face, `namecard` | soft `pop` per card, `click` per chip, `ding` when a stat badge lands; quiet (0.3) for a premium minimal look |
+| **Icon grid, one highlighted** | "your exact buyer / the one that matters" out of many | `cards` with many items and one `state` (or a custom Remotion grid with a circle drawn round one) | `pop` as the grid appears (once, not per icon), `ding` on the highlight |
+| **Flowchart drawn step by step** | cause -> problem -> result, viewer -> pain -> desire | `wave` (3-6 nodes landing on their words), draw-on lines | `whoosh_soft` in, `pop` per node; `error` on a pain-point node only if the script frames it as a problem |
+| **Quote / example cards** | "for example: a busy mum in her 40s..." | `cards` (1-3 items with `sub`) or `compare` | `pop` per card |
+| **Proof / testimonial card** | a result, a credential, a review ("20K followers in 6 months") | `cards` or `stat`, the number accented | `ding` (or `coin` for money) as it lands; one per proof, never stacked |
+| **Document / page mockup** | a script, a template, a guide, the lead magnet the CTA offers | `broll` of the page image (slow `zoom` + `focus` on the key part), or `cards` | `swipe` in; `shutter` if it appears like a screenshot |
+| **Countdown or big flash number** | "30 seconds", "in 3 steps": a single number that is the point | `stat` (counting down: `from` higher than `value`) or a big `kinetic` number | `tick` under the count, `hit` (small) or `ding` on the land |
+| **Stamp** ("NO WAY", "WRONG", "SOLD") | a reaction, a verdict, a myth busted | the heavy-slam recipe (`motion-physics.md` 4.3) in a Remotion composition, or a `kinetic` word with `vars` in red | `hit` on the impact frame (with `error` before it for a myth) |
+| **Line-art draw-on** (white strokes drawing themselves on black) | calm, teaching, concept explanations; a minimal faceless style | dark `theme`, draw-on recipe (`motion-physics.md` 4.3) in a Remotion composition, short captions under the drawing | almost none: a `whoosh_soft` following a long line, a quiet `pop` when an icon completes. The drawing holds attention by itself |
+| **Waveform / timeline graphic** | talking about sound, editing, a timeline | `broll` of a screen recording, or a custom Remotion composition | `click` on buttons; let the real audio play if the graphic is about it |
+| **End card with a comment keyword** ("Comment SOUND") | the last line asks for a comment, a follow or a download | `pill` with `arrow` (keyword as the `*accent*`), or `title`; a button-shaped card for "let's work together" | `pop` or `swipe` (small); `notify` if it looks like a comment arriving |
 
 ## Quick lookup: the line in the script -> graphic -> sound
 
@@ -62,8 +75,33 @@ A learned style (`user/styles/`) and the user's preferences win over this sheet:
 | "but here's the thing..." | mood shift | `boom` or silence, then the next line |
 | "look at this" | focus brackets / zoom on b-roll | `shutter` / `click` |
 | a joke or self-correction | freeze + label | `scratch` |
+| "there are 3 elements / tools..." then each one | list chips (active one lit) or chapter cards | `pop` per chip, `click` when the highlight moves |
+| "I've done this for 6 years / 2,000 clients" | floating stat badge | `ding` as it lands |
+| "for example, ..." | quote card | `pop` |
+| proof: a result, a review, a credential | proof card | `ding` (`coin` for money) |
+| "here's the exact script / template" | document mockup | `swipe` / `shutter` |
+| a verdict ("no way", "wrong") | stamp | `hit` (after `error` for a myth) |
+| "comment X to get it" | end card with the keyword | `pop` (small) or `notify` |
 | the result / big reveal | full-screen takeover or bold caption | `riser` -> `hit` / `whoosh_big` |
 | subscribe / follow / link | pill with arrow | `swipe` or `pop` (small) |
+
+## Match the sound to the look (use what is relevant, never at random)
+
+A sound is chosen because a graphic needs it AND it fits the video's look. Pick the row for the style first, then the
+graphic's sound from the tables above, at that row's level. A learned style's `sound` section and the user's
+preferences (`avoid-sound`, "no music") always win.
+
+| the video's look | how much sound | which sounds | level |
+|---|---|---|---|
+| **premium minimal** (white studio, floating UI cards, lots of space) | every graphic, softly | `pop`, `click`, `ding`, `whoosh_soft`; no `hit` / `boom` / `glitch` / `scratch` | low (0.25-0.35) |
+| **bold talking-head explainer** (header, list chips, stacked graphic + speaker) | every graphic | `pop` per chip or card, `ding` on highlights and proof, `whoosh` between sections | normal |
+| **cinematic faceless** (b-roll, screen recordings, 3D scenes) | scene changes and key moments | `whoosh` on scene changes, `typing` + `click` on prompts, `hit` on one stamp or reveal, `riser` into the hook | normal, the hook loudest |
+| **tool / tutorial short** (screen recordings, numbered tools) | every graphic | `pop` on chapter cards, `tick` under counters, `ding` on the number, `click` on UI buttons | normal |
+| **minimal line-art / calm teaching** | almost none | a soft `whoosh_soft` on long draws, a quiet `pop` on completed icons | very low (0.2) |
+| **serious or sad topic** | almost none | none, or a single soft `whoosh_soft` per section | very low |
+
+Patterns that held across every well-edited reference: **one sound per graphic**, **a new visual every 2-3 s**, and
+**a comment-keyword CTA at the end** (an end-card `pill`). When the user's own references disagree, theirs win.
 
 ## Writing it in the plan
 

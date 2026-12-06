@@ -48,6 +48,10 @@ globally with `sfx_map`.
 - Long whooshes (your own downloads are often ~2 s) usually need trimming to 0.4-0.8 s.
 - Your own sounds: put licensed files anywhere and add them with `python scripts/sfx.py add FILE --category ... --use ...`;
   the reference analysis (`sound/` in its output) tells you which sounds a reference uses and when.
+- More sounds from free libraries (for example Openverse, which indexes millions of openly licensed audio files):
+  check each file's licence before adding it (CC0 needs nothing; CC BY needs a credit in the description; skip
+  "non-commercial" for monetised channels), and record it with `sfx.py add ... --license`. They stay in the user's
+  project, never in this repository.
 
 ### Rules
 
