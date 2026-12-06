@@ -23,7 +23,7 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
   "music": {"file": "PROJECT/raw/music.mp3", "db": -22, "duck_db": 10},
   "sfx_volume": 1.0,
   "sfx_map": {"whoosh": "whoosh_big"},
-  "transition": 8,
+  "transition": 12,
   "captions": {"on": true, "mode": "reveal", "acc_words": ["Claude"], "max_words": 4},
   "pacing": {"face_max": 0.25},
   "beats": [ ... ]
@@ -44,7 +44,9 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
 | `sfx_volume` | master gain for all sound effects. `"sfx": false` turns them off |
 | `sfx_map` | swap default sound ids (`whoosh`, `pop`, `click`, `swipe`, `riser`, `hit`, `ding`...) for others from `sfx/sfx_catalog.json` |
 | `faceless` | `true` for a voice-only video (no speaker on camera): stricter coverage checks, captions stay on over graphics. See `voice-only-videos.md` |
-| `transition` | frames each full-screen scene dissolves in/out over (default 8 = 0.27 s at 30 fps; 0 = hard cuts) |
+| `transition` | frames each full-screen scene dissolves in/out over (default 12 = 0.4 s at 30 fps; 0 = hard cuts) |
+| `jumpcuts` | hide rough-cut jump cuts: the rough cut's `cuts.json`, or a list of join times in seconds; every other piece is framed tighter |
+| `jumpcut_zoom` | the tighter framing for `jumpcuts` (default 1.08) |
 | `captions` | `on`, `mode` (`reveal` word-by-word / `highlight` active word lit / `static`), `font`, `size`, `color`, `accent`, `uppercase`, `max_words`, `max_chars`, `margin_v`, `box` (hex colour for a box behind), `acc_words`, `skip` [[a, b]] |
 | `pacing` | override the check targets (`face_max`, `side_min`, `graphics_min`, `max_still`, `max_bare`, `max_run`, `max_run_s`, `hook_s`) |
 

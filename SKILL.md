@@ -161,6 +161,8 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    **Transitions are planned, not left to defaults**: go through every scene change and choose its transition with
    `knowledge/transitions.md` ("Transition pass"): what it means, its type, its length on the beat, its sound.
    Most changes stay hard cuts or the default dissolve; design a transition only where the content changes.
+   No change may feel "slammed" (`transitions.md` "Smooth, never slammed"). If the rough cut removed anything, set
+   `"jumpcuts": "W/cuts.json"` so every join changes framing instead of jumping.
    Find the face position: `python SKILL_DIR/scripts/reframe.py face W/cut.mp4` -> plan `face`.
    Then `python SKILL_DIR/scripts/engine.py check W/edit_plan.json` and fix every `!!` line.
 6. **Graphics**: `python SKILL_DIR/scripts/engine.py render W/edit_plan.json` (one clip per beat in `W/clips/`;
@@ -177,6 +179,8 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
    It mixes voice + SFX (+ ducked music), burns captions, applies zooms and layouts, and runs a flash check.
 10. **Shorts / 9:16** (if asked): `engine.py assemble W/edit_plan.json --no-captions`, then
     `python SKILL_DIR/scripts/reframe.py vertical W/final_nocaptions.mp4 PROJECT/export/<name>_9x16.mp4 --plan W/edit_plan.json`.
+    Whenever the speaker and a graphic / screen share the frame, the graphic goes on top and the speaker below
+    (`reframe.py` does it for `split` / `pip`); layouts fade, never switch hard. Look at stills of the 9:16 too.
 11. **QC**: `python SKILL_DIR/scripts/qc.py PROJECT/export/<name>.mp4 --plan W/edit_plan.json` must not FAIL;
     then `engine.py stills W/edit_plan.json` and LOOK at every still. Never report "done" from a success line alone.
 12. **Report** to the user: the full path of every finished file in `PROJECT/export/` (16:9 and 9:16), which style

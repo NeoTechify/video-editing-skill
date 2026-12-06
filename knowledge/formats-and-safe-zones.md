@@ -25,3 +25,10 @@ Keep all text and faces inside x 64-950, y 230-1440. `reframe.py` puts captions 
 `reframe.py vertical`: speaker shots are cropped around `face` (or tracked with `--track`); full-screen graphics
 are fitted to the width over a blurred copy so no text is cut. For graphics designed natively for 9:16, build a
 second plan with vertical layouts (bigger text, stacked instead of side by side) - worth it for important shorts.
+
+**Speaker + graphic at the same time (split, pip, screen + face): graphic on TOP, speaker BELOW.** This is a fixed
+rule for 9:16. The top part shows the graphic / screen recording full width; the bottom part shows the speaker,
+framed from the original footage with the face in the upper-middle of that area. Never shrink the 16:9 side-by-side
+layout into the middle of the frame, and never put the speaker on top. `reframe.py vertical --plan` does this
+for every `split` and `pip` beat (it needs plan `source` to frame the speaker). Every layout change fades over
+0.25 s (`--fade`), never a hard switch.

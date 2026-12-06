@@ -3,13 +3,16 @@
 usage:
   python scripts/reframe.py face   VIDEO [--samples 40]              # prints {"x": 0.47, "y": 0.31} for edit_plan.json "face"
   python scripts/reframe.py track  VIDEO OUT.json [--every 0.5]      # face centre over time (for a moving speaker)
-  python scripts/reframe.py vertical VIDEO OUT.mp4 [--plan PLAN.json] [--aspect 9:16] [--face 0.5,0.4] [--track]
+  python scripts/reframe.py vertical VIDEO OUT.mp4 [--plan PLAN.json] [--aspect 9:16] [--face 0.5,0.4] [--track] [--fade 0.25]
 
 vertical:
   * speaker shots are cropped around the face (fixed point from --face / plan "face", or --track = follows the face
     with a calm "camera operator": it only moves when the face leaves a dead zone, then eases over 0.5 s)
   * with --plan, every full-screen graphic is NOT cropped (it would cut text): it is scaled to the full width and
     centred on a blurred, enlarged copy of itself, so nothing is lost
+  * with --plan, speaker + graphic moments (split, pip) are STACKED: the graphic / screen on top, the speaker below
+    (face framed in the lower part), never the 16:9 layout shrunk into the middle
+  * layouts change with a short eased fade (--fade 0.25 s), never a hard jump
   * with --plan, captions are re-made for the tall frame (bigger, inside the safe zone, above the app's buttons);
     give it the caption-free edit: `engine.py assemble PLAN --no-captions` -> WORK/final_nocaptions.mp4
 Safe zone (knowledge/formats-and-safe-zones.md): keep text between 12% and 75% of the height, 6% side margins.
@@ -115,11 +118,26 @@ def vertical_captions(plan_path, out_ass, W, H):
     return out_ass, work
 
 
-def vertical(video, out, plan_path=None, aspect="9:16", face_xy=None, do_track=False):
+PANEL = (980, 130, 860, 820)      # split panel area on the 1920x1080 layout (x, y, w, h): what goes on top in 9:16
+
+
+def _seg(stream, s, e, D, fade, label):
+    """one layout segment cut from a full-length stream, faded in and out (alpha) so layouts blend, never jump."""
+    a, b = max(0.0, s - fade / 2), min(D, e + fade / 2)
+    f = [f"[{stream}]trim=start={a:.3f}:end={b:.3f},setpts=PTS-STARTPTS,format=yuva420p"]
+    if a > 0.01:
+        f.append(f"fade=t=in:st=0:d={fade:.3f}:alpha=1")
+    if b < D - 0.01:
+        f.append(f"fade=t=out:st={max(0.0, b - a - fade):.3f}:d={fade:.3f}:alpha=1")
+    return ",".join(f) + f",setpts=PTS+{a:.3f}/TB[{label}]"
+
+
+def vertical(video, out, plan_path=None, aspect="9:16", face_xy=None, do_track=False, fade=0.25):
     info = probe(video)
     if not info.get("video"):
         sys.exit(f"!! cannot read video: {video} {info.get('error', '')}")
     W, H = info["video"]["w"], info["video"]["h"]; D = info["duration"]
+    vfps = info["video"].get("fps") or 30
     a, b = (int(x) for x in aspect.split(":"))
     OW, OH = (1080, 1920) if (a, b) == (9, 16) else (1080, 1080) if a == b else (1080, int(1080 * b / a) // 2 * 2)
     cw = int(H * OW / OH) // 2 * 2; cw = min(cw, W)
@@ -146,20 +164,67 @@ def vertical(video, out, plan_path=None, aspect="9:16", face_xy=None, do_track=F
     else:
         x0 = int(min(max(fx["x"] * W - cw / 2, 0), W - cw))
         crop = f"crop={cw}:{H}:{x0}:0"
-    fc = [f"[0:v]{crop},scale={OW}:{OH},setsar=1[face]"]
+    fc = [f"[0:v]{crop},scale={OW}:{OH},setsar=1,fps={vfps}[face]"]
     last = "face"
+    extra_in = []
     if plan:
         import engine
-        full = [(float(b_["t"]), float(b_["t"]) + float(b_["dur"])) for b_ in plan.get("beats", []) if engine.is_full(b_) or b_["type"] in ("split", "pip")]   # whole layout fitted, never cropped
-        if full:
-            en = "+".join(f"between(t,{s:.3f},{e:.3f})" for s, e in full)
-            fh = int(OW * H / W) // 2 * 2
-            fc += ["[0:v]split=2[g1][g2]",
-                   f"[g1]scale={OW}:{OH}:force_original_aspect_ratio=increase,crop={OW}:{OH},boxblur=30:3,eq=brightness=-0.08[blur]",
-                   f"[g2]scale={OW}:{fh}[fit]",
-                   "[blur][fit]overlay=0:(H-h)/2[gfx]",
-                   f"[{last}][gfx]overlay=0:0:enable='{en}'[mix]"]
-            last = "mix"
+        beats = sorted(plan.get("beats", []), key=lambda b_: float(b_["t"]))
+        span = lambda b_: (float(b_["t"]), min(D, float(b_["t"]) + float(b_["dur"])))
+        full = [span(b_) for b_ in beats if engine.is_full(b_)]                       # whole graphic fitted, never cropped
+        stack = [b_ for b_ in beats if b_["type"] in ("split", "pip") and float(b_["t"]) < D]
+        n_src = 1 + len(full) + len(stack)
+        fc[0] = f"[0:v]fps={vfps},split={n_src}[src0]" + "".join(f"[src{i}]" for i in range(1, n_src)) + ";" + \
+            f"[src0]{crop},scale={OW}:{OH},setsar=1[face]"
+        k = 1
+        fh = int(OW * H / W) // 2 * 2
+        for i, (s0, e0) in enumerate(full):
+            fc += [f"[src{k}]split=2[fa{i}][fb{i}]",
+                   f"[fa{i}]scale={OW}:{OH}:force_original_aspect_ratio=increase,crop={OW}:{OH},boxblur=30:3,eq=brightness=-0.08[fbl{i}]",
+                   f"[fb{i}]scale={OW}:{fh}[ffit{i}]",
+                   f"[fbl{i}][ffit{i}]overlay=0:(H-h)/2,setsar=1[fg{i}]",
+                   _seg(f"fg{i}", s0, e0, D, fade, f"fs{i}"),
+                   f"[{last}][fs{i}]overlay=0:0:eof_action=pass[fm{i}]"]
+            last = f"fm{i}"; k += 1
+        if stack:                                                                       # speaker below, graphic above
+            spk = plan.get("source")
+            sinfo = probe(spk) if spk and os.path.exists(spk) else None
+            if not (sinfo and sinfo.get("video")):
+                print("! plan source not found: split / pip scenes are fitted instead of stacked")
+            sx, sy = W / 1920, H / 1080
+            for i, b_ in enumerate(stack):
+                s0, e0 = span(b_)
+                if b_["type"] == "split":       # top: the panel from the edit itself
+                    px, py, pw, ph = (int(PANEL[0] * sx), int(PANEL[1] * sy), int(PANEL[2] * sx), int(PANEL[3] * sy))
+                    th = int(OW * ph / pw) // 2 * 2
+                    fc.append(f"[src{k}]crop={pw}:{ph}:{px}:{py},scale={OW}:{th},setsar=1[top{i}]")
+                else:                           # pip top: the screen recording / b-roll itself (no second, small face)
+                    th = int(OW * 9 / 16) // 2 * 2
+                    if b_.get("file") and os.path.exists(b_["file"]):
+                        lead = min(fade / 2, s0)
+                        extra_in += ["-ss", f"{max(0.0, float(b_.get('start', 0)) - lead):.3f}", "-i", os.path.abspath(b_["file"])]
+                        n = (1 if sinfo and sinfo.get("video") else 0) + len(extra_in) // 4
+                        fc.append(f"[{n}:v]scale={OW}:{th}:force_original_aspect_ratio=increase,crop={OW}:{th},fps={vfps},"
+                                  f"setpts=PTS-STARTPTS+{s0 - lead:.3f}/TB,setsar=1[top{i}]")
+                    else:
+                        fc.append(f"[src{k}]scale={OW}:{th},setsar=1[top{i}]")
+                bh = OH - th
+                if sinfo and sinfo.get("video"):
+                    Ws, Hs = sinfo["video"]["w"], sinfo["video"]["h"]
+                    ch = int(Hs * 0.86) // 2 * 2; cw = int(ch * OW / bh) // 2 * 2
+                    if cw > Ws:
+                        cw = Ws // 2 * 2; ch = int(cw * bh / OW) // 2 * 2
+                    x0 = int(min(max(fx["x"] * Ws - cw / 2, 0), Ws - cw)); y0 = int(min(max(fx["y"] * Hs - ch * 0.42, 0), Hs - ch))
+                    fc.append(f"[spk{i}]crop={cw}:{ch}:{x0}:{y0},scale={OW}:{bh},setsar=1[bot{i}]")
+                else:                           # no source: the face crop of the edit, lower part
+                    fc.append(f"[src{k}]{crop},scale={OW}:{OH},crop={OW}:{bh}:0:{(OH - bh) // 3},setsar=1[bot{i}]")
+                fc += [f"[top{i}][bot{i}]vstack=inputs=2,setsar=1[stk{i}]",
+                       _seg(f"stk{i}", s0, e0, D, fade, f"ss{i}"),
+                       f"[{last}][ss{i}]overlay=0:0:eof_action=pass[sm{i}]"]
+                last = f"sm{i}"; k += 1
+            if sinfo and sinfo.get("video"):
+                fc.insert(1, f"[1:v]fps={vfps},split={len(stack)}" + "".join(f"[spk{i}]" for i in range(len(stack))))
+                extra_in = ["-i", os.path.abspath(spk)] + extra_in
     cwd = os.path.dirname(os.path.abspath(out)) or "."
     if plan_path:
         ass, work = vertical_captions(plan_path, os.path.join(cwd, "captions_vertical.ass"), OW, OH)
@@ -172,10 +237,10 @@ def vertical(video, out, plan_path=None, aspect="9:16", face_xy=None, do_track=F
     os.makedirs(cwd, exist_ok=True)
     if cmds and os.path.dirname(os.path.abspath(cmds)) != os.path.abspath(cwd):
         import shutil; shutil.copy(cmds, cwd)
-    subprocess.run([need("ffmpeg"), "-v", "error", "-y", "-i", os.path.abspath(video), "-filter_complex", ";".join(fc), "-map", "[v]", "-map", "0:a?",
+    subprocess.run([need("ffmpeg"), "-v", "error", "-y", "-i", os.path.abspath(video)] + extra_in + ["-filter_complex", ";".join(fc), "-map", "[v]", "-map", "0:a?",
                     "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-c:a", "copy", "-movflags", "+faststart", os.path.abspath(out)],
                    check=True, cwd=cwd)
-    print(f"{aspect} {OW}x{OH} ({D:.1f}s) -> {out}")
+    print(f"{aspect} {OW}x{OH} ({D:.1f}s) -> {out}" + (f"  ({len(stack)} speaker + graphic scenes stacked: graphic top, speaker below)" if plan and stack else ""))
     return out
 
 
@@ -190,6 +255,6 @@ if __name__ == "__main__":
     elif a[0] == "vertical":
         f = arg(a, "--face")
         vertical(a[1], a[2], arg(a, "--plan"), arg(a, "--aspect", "9:16"),
-                 {"x": float(f.split(",")[0]), "y": float(f.split(",")[1])} if f else None, "--track" in a)
+                 {"x": float(f.split(",")[0]), "y": float(f.split(",")[1])} if f else None, "--track" in a, float(arg(a, "--fade", 0.25)))
     else:
         sys.exit(__doc__)

@@ -4,8 +4,24 @@ How to make a transition seamless (cut at peak speed, keep the direction, ease-i
 and a catalogue of 13 types: [motion-physics.md](motion-physics.md) section 11.2.
 
 Most professional talking-head edits use **hard cuts**. A transition must mean something (time passes, a new
-section, a change of place) or carry energy (shorts, hype). Default in the engine: 8-frame dissolve between
-graphics and face, hard cuts between graphics, face card grows to full screen after a split.
+section, a change of place) or carry energy (shorts, hype). Default in the engine: 12-frame (0.4 s) dissolve
+between graphics and face, hard cuts between graphics, face card grows to full screen after a split.
+
+## Smooth, never "slammed"
+
+A scene change feels abrupt ("it just jumps") when the frame changes with nothing carrying the eye. Check every
+change against this list:
+- **Face <-> full-screen graphic**: dissolve 10-15 frames (`"transition": 12`, the default). 6-8 frames only for
+  fast hype edits; 0 only when the style is hard cuts on purpose.
+- **Jump cuts in the talking footage** (rough-cut joins): change the framing at each join (`"jumpcuts"`, see
+  `editing-cuts.md`). Same framing on both sides of a join is the main reason an edit looks "cut".
+- **Graphic -> graphic**: the outgoing graphic animates out (ease-in) while the next one animates in (ease-out),
+  or both share a moving element (a card that becomes the next scene). Never one still graphic replaced by another.
+- **Motion carries the cut**: something is moving on both sides (a slow push, items still settling); a cut from a
+  frozen frame to a frozen frame always jumps.
+- **Sound bridges it**: a soft whoosh across a section change, or the music running through; the voice never cuts
+  mid-word.
+- **9:16**: layouts fade into each other (`reframe.py --fade 0.25`); see `formats-and-safe-zones.md`.
 
 | transition | duration | when | how |
 |---|---|---|---|

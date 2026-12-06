@@ -12,8 +12,13 @@
 
 ## Jump cuts
 
-A cut between two parts of the same shot. Fine on YouTube - it signals pace. Hide or use them:
-- alternate a punch-in (1.12-1.18 `cut`) on every 2nd-3rd jump cut so the framing changes;
+A cut between two parts of the same shot. The same framing on both sides makes the head "jump": viewers feel the
+cut and the edit looks rough. Hide them unless the style wants them visible:
+- **change the framing at every join** (the standard fix): plan `"jumpcuts": "W/cuts.json"` (the rough cut's file;
+  after `roughcut.py pace` give a list of join times on the paced timeline instead). The engine frames every other
+  piece a little tighter (1.0 / 1.08, `"jumpcut_zoom"`), so each join reads as a cut to a closer shot. Pieces under
+  0.8 s keep their framing; joins inside a planned `punch` are left to the punch;
+- add a real punch-in (1.12-1.18 `cut`) on the strongest lines on top of that;
 - cover them with a graphic or b-roll when the jump is ugly (head moves a lot);
 - leave them visible in vlogs/shorts - they are part of the style.
 

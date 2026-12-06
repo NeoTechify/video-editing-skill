@@ -523,24 +523,57 @@ def clip_skip(t):
 
 
 def blend_frames(plan):
-    return int(plan.get("transition", 8))      # length of the dissolve between scenes; 0 = hard cuts
+    return int(plan.get("transition", 12))     # length of the dissolve between scenes (0.4 s at 30 fps); 0 = hard cuts
 
 
 MORPH = 14                                     # frames for "face card grows to full screen"
+
+
+def jumpcut_punches(plan):
+    """hide the jump cuts of the rough cut: every other piece between two joins is framed a little tighter
+    (alternating 1.0 / 1.08), so a join reads as a deliberate cut to a closer shot instead of a jump.
+    plan "jumpcuts": the rough cut's cuts.json, or a list of join times (seconds on the edit's timeline).
+    "jumpcut_zoom" sets the tighter framing (default 1.08). Joins inside a planned punch are left alone."""
+    j = plan.get("jumpcuts")
+    if not j:
+        return []
+    if isinstance(j, str):
+        if not os.path.exists(j):
+            print(f"! jumpcuts file not found: {j}"); return []
+        keep, t, joins = load(j).get("keep", []), 0.0, []
+        for a, b in keep[:-1]:
+            t += float(b) - float(a); joins.append(round(t, 3))
+    else:
+        joins = sorted(float(x) for x in j)
+    if not joins:
+        return []
+    z = float(plan.get("jumpcut_zoom", 1.08))
+    ends = [0.0] + joins + [1e9]
+    real = [(float(b["t"]), float(b["t"]) + float(b["dur"])) for b in plan["beats"] if b["type"] == "punch"]
+    out, tight = [], False
+    for a, e in zip(ends[:-1], ends[1:]):
+        if a > 0 and e - a >= 0.8:                         # a very short piece keeps the framing it follows
+            tight = not tight
+        if not tight or any(ra <= a < re_ for ra, re_ in real):
+            continue
+        e = min([e, 1e5] + [ra for ra, _ in real if a < ra < e])      # stop where a planned punch takes over
+        if e - a >= 0.3:
+            out.append({"type": "punch", "t": a, "dur": e - a, "zoom": z, "mode": "cut", "_auto": True})
+    return out
 
 
 def zoom_expr(plan):
     """sum of punch-ins as one zoompan z(it) expression; `mode` cut = jump-cut zoom, push = slow ease.
     A punch holds its final zoom while the next scene blends in (no snap back under the dissolve), and two
     punches that touch are joined with a short ease instead of a jump."""
-    P = sorted([b for b in plan["beats"] if b["type"] == "punch"], key=lambda b: float(b["t"]))
+    P = sorted([b for b in plan["beats"] if b["type"] == "punch"] + jumpcut_punches(plan), key=lambda b: float(b["t"]))
     edge = lambda t: (frame_at(t) - 0.5) / FPS           # between frames, so no frame can land on the wrong side
     hold = (max(blend_frames(plan), MORPH) + 4) / FPS
     terms, prev = [], None
     for i, b in enumerate(P):
         a, d, z = float(b["t"]), float(b["dur"]), float(b.get("zoom", 1.12))
         e = a + d
-        stop = e + hold
+        stop = e if b.get("_auto") else e + hold          # a jump-cut framing ends exactly on the next join
         if i + 1 < len(P): stop = min(stop, float(P[i + 1]["t"]))
         A, B = edge(a), edge(stop)
         cut = b.get("mode", "push") == "cut"
@@ -549,7 +582,7 @@ def zoom_expr(plan):
         else:  # smoothstep ease from 1 -> z over the beat, then hold
             u = f"clip((it-{a:.3f})/{d:.3f},0,1)"
             terms.append(f"{z - 1:.4f}*between(it,{A:.4f},{B:.4f})*({u}*{u}*(3-2*{u}))")
-        if prev and a - prev[0] < 0.05:
+        if prev and a - prev[0] < 0.05 and not b.get("_auto"):
             jump, T = prev[1] - (z - 1 if cut else 0.0), (MORPH / FPS if cut else 0.6)
             v = f"clip((it-{A:.4f})/{T:.3f},0,1)"
             terms.append(f"({jump:.4f})*between(it,{A:.4f},{A + T:.4f})*(1-{v}*{v}*(3-2*{v}))")
@@ -1049,7 +1082,7 @@ def main():
         return print(flash_frames(a[1]) or "clean")
     plan = load(a[1]); plan["_path"] = a[1]
     ov = prefs_mod.load_prefs().get("overrides", {})       # the user's saved settings fill what the plan leaves out
-    for k in ("sfx_volume", "transition", "fps", "lufs", "logo", "theme"):
+    for k in ("sfx_volume", "transition", "fps", "lufs", "logo", "theme", "jumpcuts", "jumpcut_zoom"):
         if k in ov:
             plan.setdefault(k, ov[k])
     if "voice_preset" in ov:
