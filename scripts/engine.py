@@ -920,6 +920,21 @@ def cmd_assemble(plan, draft=False, preview=None, captions=True, force=False):
         fc.append(ch + f",setpts=PTS+{f0}/({FPS}*TB)[g{n_in}]")
         fc.append(f"[{last}][g{n_in}]overlay=0:0:eof_action=pass[o{n_in}]")
         last = f"o{n_in}"; n_in += 1
+    for k, o in enumerate(plan.get("overlays", [])):      # the user's own logo / image / clip placed on top (edit-plan.md)
+        f = o["file"]; img = f.lower().endswith((".png", ".jpg", ".jpeg", ".webp", ".svg"))
+        t0 = float(o.get("t", 0)); od = float(o.get("dur", max(0.1, D - t0))); fd = float(o.get("fade", 0.3))
+        inputs += (["-loop", "1", "-framerate", str(FPS)] if img else []) + (["-ss", str(o.get("start", 0))] if not img else []) + ["-i", f]
+        m = int(o.get("margin", 48))
+        x, y = {"top-left": (m, m), "top-right": (f"W-w-{m}", m), "bottom-left": (m, f"H-h-{m}"),
+                "bottom-right": (f"W-w-{m}", f"H-h-{m}"), "center": ("(W-w)/2", "(H-h)/2"),
+                "top": ("(W-w)/2", m), "bottom": ("(W-w)/2", f"H-h-{m}")}.get(o.get("pos", "top-right"), (m, m))
+        x, y = o.get("x", x), o.get("y", y)
+        ch = (f"[{n_in}:v]fps={FPS},trim=duration={od:.3f},setpts=PTS-STARTPTS,scale={int(o.get('w', 180))}:-2,format=yuva420p,"
+              f"colorchannelmixer=aa={float(o.get('opacity', 1)):.2f}")
+        if fd > 0:
+            ch += f",fade=t=in:st=0:d={fd}:alpha=1,fade=t=out:st={max(0, od - fd):.3f}:d={fd}:alpha=1"
+        fc.append(ch + f",setpts=PTS+{t0:.3f}/TB[u{k}]")
+        fc.append(f"[{last}][u{k}]overlay=x={x}:y={y}:eof_action=pass[uo{k}]"); last = f"uo{k}"; n_in += 1
     if captions and os.path.exists(os.path.join(work, "captions.ass")) and caption_cfg(plan).get("on", True):
         fc.append(f"[{last}]subtitles=captions.ass:fontsdir=fonts[vc]"); last = "vc"
     fc.append(f"[{last}]format=yuv420p[vout]")

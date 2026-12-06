@@ -27,6 +27,8 @@ setup -> rough cut | style -> **shot list** -> voice -> graphics -> transitions 
   reason (`pipeline.py skip`). The shot list, QA and export are never skipped; the voice only with its measured spread.
 - The phases marked `|` may run in parallel: one subagent per card if the harness has them, otherwise one after
   the other. Never drop one.
+- The user's own files with an instruction ("add this stock clip here", "my logo top-right") are requests:
+  `pipeline.py ask W "..." --asset FILE --at WHEN`; the shot list and QA gates make sure each one is in the video.
 - A problem found later goes back to its phase: `pipeline.py reopen W <phase> --why "..."`.
 - The final `engine.py assemble` refuses to run while a phase is open (drafts and previews always work).
 The sections below are the detailed instructions each task card points to.

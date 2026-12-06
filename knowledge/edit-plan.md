@@ -40,6 +40,7 @@ All times are **absolute seconds on `source`** (the rough-cut video). Full examp
 | `max_zoom` | framing floor: the speaker is never shown closer than this (default 1.25; tight vertical footage 1.04-1.08 so the chest stays in frame) |
 | `canvas` | the video's own size when it is not 1920x1080 (a native vertical edit: "1080x1920"); captions are laid out for it |
 | `camera` | the living camera on speaker shots: `gimbal` (default: slow push in / out + gentle float), `push`, `off` (default for faceless). `camera_strength` 0.5-1.5 |
+| `overlays` | the user's own logo / image / small clip placed ON TOP of the edit: `[{"file": "PROJECT/raw/assets/logo.png", "t": 0, "dur": 30, "pos": "top-right", "w": 160, "opacity": 0.9, "fade": 0.3}]`. `pos` top-left / top-right / bottom-left / bottom-right / top / bottom / center, or `x`/`y` (px or FFmpeg expressions); `start` = where a clip begins. For full-screen stock footage or a photo use a `broll` beat; for a screen recording with the speaker in a corner a `pip` beat |
 | `face` | where the speaker's face is (0-1). `reframe.py face` measures it. Centres punch-ins and the split/pip crop |
 | `fix` | misheard word -> correct word, applied to every word before planning text and captions |
 | `voice` | an enhanced voice file (`audio.py enhance`), or a preset name (`energetic`/`natural`/`podcast`) to make it now. Leave out = original audio |

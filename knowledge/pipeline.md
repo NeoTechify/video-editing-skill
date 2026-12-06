@@ -33,11 +33,35 @@ python SKILL_DIR/scripts/pipeline.py done W <phase> --evidence key=value ...   #
   phase before export is open. `--force` exists only for a user who explicitly wants to bypass it.
 - `pipeline.py status W` shows the checklist at any time. A new session continues from the state file.
 
+## The user's own files and instructions (requests)
+
+Users often bring their own material with an instruction: "add this stock clip when I talk about the city", "put
+my logo top-right for the whole video", "show this photo at 0:45", "use my intro music". Each one is a **request**
+the Director tracks until it is visible in the video:
+
+```
+copy the file into PROJECT/raw/assets/ (never edit or move the original)
+python SKILL_DIR/scripts/pipeline.py ask W "logo top-right, whole video" --asset PROJECT/raw/assets/logo.png --at "whole video"
+```
+- It gets an id (R1, R2 ...). Record every request in setup; a request that comes later (in the middle of the
+  edit or after a review) is recorded the same way and automatically reopens the shot list and everything after it.
+- **Shot list gate**: every request id appears in a row of `shot_list.md`, and its files are used in the plan.
+  Which tool fits: full-screen stock footage, a photo, a screenshot -> `broll` beat (zoom, speed, fit); a logo,
+  sticker, image or small clip on top of the edit -> plan `overlays` (position, size, time, opacity, fade);
+  a screen recording with the speaker in a corner -> `pip`; their music -> plan `music` (ducked under the voice);
+  their brand logo inside the graphics -> plan `logo`.
+- **QA gate**: one still per request (`W/review/qa/R1.jpg` ...) that shows it where and when the user asked.
+- Something that truly cannot be done (a file that will not open, a position that would cover the face for the
+  whole video): tell the user why and offer an alternative, then `pipeline.py ask W --decline R3 --why "..."`.
+  Never drop a request silently. The final report lists every request and where it is.
+- Their files go into the edit only where they asked (or where it clearly helps when they said "use these
+  somewhere"); the relevance and style rules still apply to how they are animated.
+
 ## The phases
 
 | # | phase | goal | proof the gate checks |
 |---|---|---|---|
-| 1 | `setup` | tools installed and READY, preferences loaded, folders made, platforms known. First run on a machine: install everything (setup/install.py after the user's OK) | `check.py` READY, `platforms`, `prefs` |
+| 1 | `setup` | tools installed and READY, preferences loaded, folders made, platforms known, every user file + instruction recorded as a request. First run on a machine: install everything (setup/install.py after the user's OK) | `check.py` READY, `platforms`, `prefs` |
 | 2 | `roughcut` (Agent A) | silences, repeated words, false starts, bad takes out, best take kept. Clean footage: prove it and use it as it is. Audio only: build the visual base (`audio_to_video.py`) instead | `cuts.json`, transcript, `source` file |
 | 3 | `style` (Agent B) | the reference video learned frame by frame and saved as the default style | `user/styles/<profile>.json` |
 | 4 | `shotlist` | **the whole video planned before anything is built** (below) | `shot_list.md` with a row every <= 3 s, a valid plan |

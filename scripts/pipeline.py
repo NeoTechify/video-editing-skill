@@ -14,7 +14,10 @@ usage:
                                                close a phase without doing it (only with a measured reason)
   python scripts/pipeline.py reopen W PHASE --why "..."
                                                send a phase (and everything after it) back for rework
-  python scripts/pipeline.py status W          the checklist of all phases
+  python scripts/pipeline.py ask W "what the user wants" [--asset FILE ...] [--at "0:12" or "whole video"]
+                                               record a request with the user's own files (logo, photo, stock clip...)
+  python scripts/pipeline.py ask W --decline R2 --why "..."   (only after telling the user why it cannot be done)
+  python scripts/pipeline.py status W          the checklist of all phases and requests
   python scripts/pipeline.py gate W            exit 0 only when every phase before export is closed
 
 W is the video's work folder (PROJECT/preview/<name>/). The state lives in W/pipeline_state.json.
@@ -142,8 +145,12 @@ def card(st, pid):
             steps=[f"python {S}/setup/check.py  (missing tools: python {S}/setup/install.py, show the list, --yes after the user's OK)",
                    f"python {S}/scripts/prefs.py show  - write down every MUST rule, setting and dislike; they win over everything",
                    f"python {S}/scripts/project.py scan PROJECT  (or init) - raw/, reference/, preview/, export/",
-                   "Ask the user only for what is still open: platforms (16:9 / 9:16 / both), preview first or straight to final."],
-            checklist=["check.py prints READY", "preferences read and listed in the notes", "platforms known"],
+                   "Ask the user only for what is still open: platforms (16:9 / 9:16 / both), preview first or straight to final.",
+                   "Every instruction that comes with the user's own files (\"add this stock clip at 0:30\", \"my logo top right\", "
+                   "\"show this photo when I say X\") becomes a request: copy the file into PROJECT/raw/assets/ (never edit the "
+                   "original) and run  pipeline.py ask W \"...\" --asset FILE --at WHEN. Same for requests later in the edit."],
+            checklist=["check.py prints READY", "preferences read and listed in the notes", "platforms known",
+                       "every user file + instruction recorded with pipeline.py ask"],
             proof="done setup --evidence platforms=youtube,shorts --evidence prefs=read"),
         "roughcut": dict(
             goal=("Turn the audio into the base video every graphic sits on." if audio_only else
@@ -184,8 +191,11 @@ def card(st, pid):
                    f"Write {w}/shot_list.md: one row per shot, at least one row every 3 s, with time in -> out, the spoken "
                    "words, layout, what appears / moves / leaves (with easing and frames), camera move, transition in and out, sound.",
                    "The first 5 s are a hook: a visual change every 1-1.5 s, the biggest sound of the video.",
+                   "Every user request (R1, R2... in pipeline.py status) gets its shot: write its id in that row (\"R2 logo "
+                   "top-right 0:00-end\"). Full-screen stock clip or photo -> broll beat; logo / image / small clip on top -> "
+                   "plan overlays; screen recording with the speaker in a corner -> pip; the user's music -> plan music.",
                    f"Translate the shot list into {w}/edit_plan.json (beats with t / dur from word times)."],
-            checklist=["a row every <= 3 s", "hook planned frame by frame", "every graphic has a reason in the script",
+            checklist=["a row every <= 3 s", "hook planned frame by frame", "every user request placed (its id in a row)", "every graphic has a reason in the script",
                        "every scene change has a planned transition", "the speaker framing rule for 9:16 followed",
                        "preferences and style applied (name them in the notes)"],
             proof=f"done shotlist --note 'style X, prefs Y applied'  (the gate reads {w}/shot_list.md and the plan)"),
@@ -245,8 +255,9 @@ def card(st, pid):
             steps=[f"python {S}/scripts/engine.py assemble {st.get('plan') or w + '/edit_plan.json'} --draft  -> a full draft",
                    f"python {S}/scripts/qc.py <draft> --plan <plan>  (must not FAIL)",
                    f"stills at every scene change and every 5 s into {rv}/qa/ and LOOK at them all",
+                   f"one still per user request named after it ({rv}/qa/R1.jpg ...): is it there, where and when they asked?",
                    "fix and re-render anything wrong (reopen the phase it belongs to)"],
-            checklist=["QC not FAIL", "8+ stills looked at", "-14 LUFS, voice on top", "no flash / black / freeze",
+            checklist=["QC not FAIL", "8+ stills looked at", "every user request visible as asked", "-14 LUFS, voice on top", "no flash / black / freeze",
                        "every preference and MUST rule visible in the result"],
             proof="done qa --evidence file=<draft.mp4>"),
         "export": dict(
@@ -254,7 +265,8 @@ def card(st, pid):
             read=["SKILL.md steps 9-12"],
             steps=[f"python {S}/scripts/engine.py assemble <plan>  (the Director lets it run now)",
                    f"9:16 if asked: reframe.py vertical ... ; python {S}/scripts/qc.py on every file",
-                   "report: files, style used, voice before -> after, transitions, a timed list of graphics, what was skipped and why"],
+                   "report: files, style used, voice before -> after, transitions, a timed list of graphics, each user "
+                   "request and where it is (or why it could not be done), what was skipped and why"],
             checklist=["every platform exported", "QC PASS on each", "report written"],
             proof="done export --evidence file=PROJECT/export/<name>.mp4 [--evidence file916=...]"),
     }[pid]
@@ -324,6 +336,15 @@ def review(st, pid, ev):
             need = max(5, math.ceil(dur / 3)) if dur else 5
             if rows < need:
                 bad.append(f"shot_list.md has {rows} timed rows, needs at least {need} (one every 3 s; rows start with m:ss)")
+            for r in open_requests(st):
+                if not re.search(rf"\b{r['id']}\b", txt):
+                    bad.append(f"user request {r['id']} (\"{r['text'][:60]}\") has no row in shot_list.md")
+        if plan is not None:
+            ptxt = json.dumps(plan)
+            for r in open_requests(st):
+                for f in r.get("assets", []):
+                    if os.path.basename(f) not in ptxt:
+                        bad.append(f"{r['id']}: the plan does not use {os.path.basename(f)} (broll / overlays / pip / music)")
         if plan is None:
             bad.append("edit_plan.json missing or not valid JSON (init --plan, or write W/edit_plan.json)")
         elif not plan.get("beats"):
@@ -395,6 +416,10 @@ def review(st, pid, ev):
             code, out = run(cmd)
             if code != 0:
                 bad.append("qc.py FAIL: " + " / ".join(l.strip() for l in out.splitlines() if "FAIL" in l)[:400])
+        shots = [os.path.basename(x).upper() for x in images(os.path.join(w, "review", "qa"))]
+        for r in open_requests(st):
+            if not any(x.startswith(r["id"]) for x in shots):
+                bad.append(f"no still of user request {r['id']} in W/review/qa/ ({r['id']}.jpg): check it is there as asked")
         if len(images(os.path.join(w, "review", "qa"))) < 8:
             bad.append("W/review/qa/ needs 8+ stills (every scene change and every 5 s) that you looked at")
     elif pid == "export":
@@ -418,6 +443,10 @@ SKIP_NEEDS = {
     "roughcut": ("removable_s", "the seconds roughcut.py plan found removable (prove the raw is clean)"),
     "voice": ("spread", "the measured phrase loudness spread from audio.py report"),
 }
+
+
+def open_requests(st):
+    return [r for r in st.get("requests", []) if r.get("status") != "declined"]
 
 
 # ---------------------------------------------------------------- commands
@@ -574,6 +603,37 @@ def cmd_reopen(w, pid, a):
     cmd_next(w)
 
 
+def cmd_ask(w, a):
+    st = load_state(w)
+    reqs = st.setdefault("requests", [])
+    if "--decline" in a:
+        rid, why = opt(a, "--decline"), opt(a, "--why")
+        if not why:
+            die("--why is required (and tell the user)")
+        for r in reqs:
+            if r["id"] == rid:
+                r.update(status="declined", why=why)
+                log(st, f"DECLINE {rid}: {why}")
+                save_state(w, st)
+                return print(f"{rid} declined: {why}  (it goes in the report)")
+        die(f"no request {rid}")
+    text = next((x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or not a[i - 1].startswith("--"))), None)
+    if not text:
+        die('usage: pipeline.py ask W "what the user wants" [--asset FILE ...] [--at WHEN]')
+    assets = [os.path.abspath(f) for f in opts(a, "--asset")]
+    for f in assets:
+        if not os.path.exists(f):
+            die(f"asset not found: {f} (copy the user's file into PROJECT/raw/assets/ first)")
+    rid = f"R{len(reqs) + 1}"
+    reqs.append({"id": rid, "text": text, "assets": assets, "at": opt(a, "--at", ""), "status": "open", "added": now()})
+    log(st, f"ASK {rid}: {text}")
+    save_state(w, st)
+    print(f"{rid} recorded: {text}")
+    if st["phases"]["shotlist"]["status"] in CLOSED:      # a late request goes back through the plan
+        save_state(w, st)
+        cmd_reopen(w, "shotlist", ["--why", f"new user request {rid}: {text}"])
+
+
 def cmd_status(w):
     st = load_state(w)
     mark = {"done": "[x]", "skipped": "[-]", "active": "[>]", "rejected": "[!]", "pending": "[ ]"}
@@ -583,6 +643,9 @@ def cmd_status(w):
         extra = f"  skipped: {ph['why']}" if ph["status"] == "skipped" else ""
         extra += "  SENT BACK: " + "; ".join(ph.get("rejected", [])) if ph["status"] == "rejected" else ""
         print(f"  {mark[ph['status']]} {i:2}. {INFO[p]['title']} ({p}){extra}")
+    for r in st.get("requests", []):
+        print(f"  {r['id']}: {r['text']}  [{r['status']}{': ' + r['why'] if r.get('why') else ''}]"
+              f"{'  files: ' + ', '.join(map(os.path.basename, r['assets'])) if r['assets'] else ''}{'  at ' + r['at'] if r['at'] else ''}")
 
 
 def gate_problems(w, upto="export"):
@@ -616,6 +679,8 @@ def main():
         if len(a) < 3:
             sys.exit(__doc__)
         {"done": cmd_done, "skip": cmd_skip, "reopen": cmd_reopen}[cmd](w, a[2], a[3:])
+    elif cmd == "ask":
+        cmd_ask(w, a[2:])
     elif cmd == "status":
         cmd_status(w)
     elif cmd == "gate":
