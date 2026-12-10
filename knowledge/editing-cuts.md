@@ -41,30 +41,6 @@ Full-screen graphics follow the same rule in their own way: something is always 
 section 8 "Every frame moves": a slow push, items still settling, a drifting background). No frame of the video is still
 for a full second.
 
-## Topic word behind the speaker (`behind` beat)
-
-The first time the speaker names the video's main topic ("Claude", "Notion", "YouTube growth"), the topic word
-slams in BEHIND the person - huge, partly hidden by their head - with a boom on the landing. It tells the viewer in
-one second what the video is about and looks expensive.
-
-```json
-{"id": "b03", "type": "behind", "t": 4.62, "dur": 2.5, "text": "Claude"}
-```
-- `t` = the start of the spoken word (from the transcript), so the slam lands ~0.2 s into it with the boom.
-- **Once per video** (the main topic, its first mention; maybe once more for a second big name in a long video).
-  Not for every keyword: it stops being special.
-- Only on a speaker shot (no full-screen graphic over it), 2-3 s long, 1-2 words. **Every letter must stay
-  inside the frame** (on 9:16 put two words on two lines and keep `width` <= 0.9); the head covers part of the word,
-  the frame edge never does. Make the landing hit hard: a short `cut` punch-in (1.05) on the same frame and the boom. `color` defaults to the style's
-  accent; `width` (0.56 of the frame, so it also fits the 9:16 crop), `y` (0.30 = behind the head), `font`.
-- **Only with a clean cut-out.** Check stills at the landing and 0.5 s later: if letters show through the head or
-  hair, or the head edge looks torn, do NOT ship it. Install `rembg` and redo it, or replace the beat with a
-  "brand drop" scene (`graphics-and-sound-cues.md`): its own full-screen scene with the logo falling in.
-- The person is cut out with `rembg` when it is installed (`pip install rembg`, best edges), otherwise with OpenCV
-  GrabCut from the face position (works well on a calm background). Look at the stills: if the edges are poor,
-  install rembg or drop the beat.
-- Sounds: `whoosh_soft` in, `boom` + `hit` on the landing (default).
-
 ## Punch-in / punch-out zooms (`punch` beats)
 
 | mode | values | use |

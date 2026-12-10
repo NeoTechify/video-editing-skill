@@ -54,7 +54,6 @@ SFX_DEFAULTS = {
     "pip": [("whoosh_soft", 0.0, 0.25)],
     "remotion": [("whoosh", 0.0, 0.3)],
     "chart": [("whoosh", 0.0, 0.3)],
-    "behind": [("whoosh_soft", 0.0, 0.3), ("boom", 0.17, 0.6), ("hit", 0.17, 0.3)],    # lands on frame 6 (behind.py LAND)
 }
 
 
@@ -355,7 +354,7 @@ def cmd_render(plan, draft=False, only=None, force=False):
     tpl_text = open(os.path.join(hf, "index.html"), encoding="utf-8").read()
     results = []
     for b in plan["beats"]:
-        if b["type"] in ("punch", "pip", "behind"):
+        if b["type"] in ("punch", "pip"):
             continue
         if only and b["id"] not in only:
             continue
@@ -787,26 +786,6 @@ def speaker_vf(plan, face):
     return vf + ",format=yuv420p"
 
 
-def behind_layers(plan, spk, tmp):
-    """render every "behind" beat (topic word behind the speaker) from the speaker footage: [(file, first frame)]."""
-    out = []
-    for b in plan["beats"]:
-        if b["type"] != "behind":
-            continue
-        import behind as behind_mod
-        face = b.get("face", plan.get("face", {"x": 0.5, "y": 0.4}))
-        acc = str(style_of(plan).get("captions", {}).get("accent", ""))
-        color = b.get("color") or (acc if acc.startswith("#") else "#FFFFFF")
-        f0 = frame_at(float(b["t"]))
-        args = [f0, float(b["dur"]), b.get("text", ""), face, color, b.get("font"), float(b.get("width", 0.56)), float(b.get("y", 0.30)), b.get("mask", "auto")]
-        key = hashlib.sha1((json.dumps(args) + spk + str(os.path.getmtime(spk)) + str(FPS)).encode()).hexdigest()[:12]
-        f = os.path.join(tmp, f"behind_{b['id']}_{key}.mp4")
-        if not os.path.exists(f):
-            behind_mod.render(spk, f, f0 / FPS, float(b["dur"]), args[2], face, color, args[5], args[6], args[7], args[8], FPS)
-        out.append((f, f0))
-    return out
-
-
 def cmd_assemble(plan, draft=False, preview=None, captions=True, force=False):
     """Frame-exact assembly. Every scene starts on a whole frame, holds its last frame until the next scene has fully
     blended in, and the next scene dissolves over it, so the raw footage underneath never flashes through."""
@@ -829,26 +808,19 @@ def cmd_assemble(plan, draft=False, preview=None, captions=True, force=False):
         if b["type"] == "punch": continue
         if b["type"] == "pip":
             beats.append(b); continue
-        if b["type"] == "behind":           # baked into the speaker footage (behind_layers)
-            continue
         if not os.path.exists(clip(b)):
             print("   ! missing clip, skipped:", b["id"], file=sys.stderr); continue
         beats.append(b)
     near = ["-c:v", "libx264", "-crf", "10", "-preset", "veryfast", "-g", str(FPS), "-pix_fmt", "yuv420p", "-r", str(FPS)] + BT709
 
-    # a. speaker layer: graded (if asked), topic words behind the speaker, then the camera (zooms + living camera)
+    # a. speaker layer: graded (if asked), then the camera (zooms + living camera)
     spk = speaker_file(plan)
-    behind_segs = behind_layers(plan, spk, tmp)
     vf = speaker_vf(plan, face)
     base = os.path.join(tmp, "speaker.mp4")
-    key = hashlib.sha1((vf + spk + str(os.path.getmtime(spk)) + json.dumps(behind_segs)).encode()).hexdigest()[:12]
+    key = hashlib.sha1((vf + spk + str(os.path.getmtime(spk))).encode()).hexdigest()[:12]
     if not (os.path.exists(base) and os.path.exists(base + ".hash") and open(base + ".hash").read() == key):
         print("moving the camera on the speaker footage ...", flush=True)
         ins, fc, last = ["-i", spk], [f"[0:v]scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps={FPS},setsar=1[s0]"], "s0"
-        for i, (f, f0) in enumerate(behind_segs, 1):
-            ins += ["-i", f]
-            fc += [f"[{i}:v]fps={FPS},setsar=1,setpts=PTS-STARTPTS+{f0}/({FPS}*TB)[bh{i}]", f"[{last}][bh{i}]overlay=0:0:eof_action=pass[s{i}]"]
-            last = f"s{i}"
         fc.append(f"[{last}]{vf}[v]")
         subprocess.run([need("ffmpeg"), "-v", "error", "-y"] + ins + ["-an", "-filter_complex", ";".join(fc), "-map", "[v]"] + near + [base], check=True)
         open(base + ".hash", "w").write(key)
@@ -1032,13 +1004,6 @@ def cmd_manifest(plan):
                             f"zoompan=z='{ze}':x='(iw-iw/zoom)*{face['x']}':y='(ih-ih/zoom)*{face['y']}':d=1:s=1920x1080:fps={FPS}"] + enc + [out], check=True)
             items.append({"id": b["id"], "kind": "punch", "file": out, "t": t, "dur": d, "track": 2, "alpha": False})
             continue
-        if b["type"] == "behind":            # the word behind the speaker, baked on the speaker frames
-            out = os.path.join(rs, f"behind_{b['id']}.mp4")
-            import behind as behind_mod
-            behind_mod.render(src, out, t, d, b.get("text", ""), b.get("face", face), b.get("color", "#FFFFFF"), b.get("font"),
-                              float(b.get("width", 0.56)), float(b.get("y", 0.30)), b.get("mask", "auto"), FPS)
-            items.append({"id": b["id"], "kind": "behind", "file": out, "t": t, "dur": d, "track": 2, "alpha": False})
-            continue
         ext = "mov" if is_alpha(b) else "mp4"
         f = os.path.join(clips, f"{b['id']}.{ext}")
         if b["type"] == "split":   # face under the hole, baked
@@ -1086,7 +1051,7 @@ def cmd_stills(plan):
 
 
 # ----------------------------------------------------------------- plan check (pacing rules)
-KNOWN = FULL | ALPHA | {"punch", "pip", "behind"}
+KNOWN = FULL | ALPHA | {"punch", "pip"}
 
 
 def cmd_check(plan):
@@ -1123,7 +1088,7 @@ def cmd_check(plan):
             t0 = max(t0, e)
         print(f"length {D:.1f}s | faceless | full graphics {cover / D:.0%} | background only {sum(e - s_ for s_, e in bare) / D:.0%} (in gaps > {pace['bare_max']}s)")
         for b in beats:
-            if b["type"] in ("split", "namecard", "punch", "behind"):
+            if b["type"] in ("split", "namecard", "punch"):
                 print(f"!! {b['id']}: '{b['type']}' needs a speaker on camera; faceless videos use full-screen graphics, kinetic text, b-roll, pill / lowerline"); bad += 1
         for s_, e in bare[:10]:
             print(f"!! {e - s_:.1f}s of empty background at {s_:.1f}s: add kinetic text, a card, b-roll or a pill"); bad += 1
@@ -1140,7 +1105,7 @@ def cmd_check(plan):
     ws = words_of(plan); ev = {0.0, D}
     for b in beats:
         t = float(b["t"]); ev.update([t, t + float(b["dur"])])
-        if b["type"] in ("punch", "behind"): continue
+        if b["type"] == "punch": continue
         try:
             spec = build_spec(plan, b, ws)
         except Exception:

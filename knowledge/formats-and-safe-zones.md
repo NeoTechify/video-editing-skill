@@ -40,7 +40,7 @@ for 16:9 and shrink it. Lessons from real shorts that came out "generic":
 - **Captions**: `"mode": "pop"`, `"canvas": "1080x1920"`, size 95-110, uppercase, outline 6-8, 1-3 words
   (`max_chars` 14), key words in the accent colour and bigger; placed at 60-68 % of the height (`margin_v` 560-700),
   never over the face. Plain thin white words in the middle are the "generic" look.
-- **Hook (first 3-5 s)**: something big happens in the first second (topic word behind the speaker, a punch-in on
+- **Hook (first 3-5 s)**: something big happens in the first second (a punch-in on
   the first stressed word, a pop caption, a sound); by 5 s the viewer has seen 3-4 visual changes.
 - **One theme**: do not switch from a light to a dark look in the middle unless it marks a clear chapter.
 - **Nothing still**: a graphic that holds for more than 2.5 s without a new item, a counter or a slow push is dead

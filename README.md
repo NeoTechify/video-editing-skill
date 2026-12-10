@@ -31,7 +31,6 @@ with FFmpeg, Whisper, HyperFrames and Remotion, all running locally on your mach
 - **B-roll, split screen, picture-in-picture** for screen recordings and tutorials; punch-in zooms; colour grade.
 - **A living camera**: every speaker shot slowly pushes in and out with a gentle gimbal-like float, so no shot is ever
   frozen; rough-cut joins change framing instead of jumping.
-- **Topic word behind you**: the video's main topic slams in behind the speaker (cut out automatically) with a boom.
 - **16:9 and 9:16**: vertical export that follows the face and fits graphics without cutting them off.
 - **Learns any style** from reference videos: frame-by-frame look, fonts, captions, motion, pacing and sound design
   (where sound effects hit, what kind, music or not). Saved as a reusable profile that overrides the built-in styles.

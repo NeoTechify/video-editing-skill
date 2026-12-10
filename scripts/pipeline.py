@@ -377,7 +377,7 @@ def review(st, pid, ev):
                            "--evidence accepted_check='<why the style needs it>'): " + " / ".join(
                     l.strip() for l in out.splitlines() if "!!" in l)[:400])
             clips = os.path.join(os.path.dirname(st["plan"]), "clips")
-            need = [b.get("id") for b in plan.get("beats", []) if b.get("type") not in ("punch", "pip", "behind")]
+            need = [b.get("id") for b in plan.get("beats", []) if b.get("type") not in ("punch", "pip")]
             miss = [i for i in need if not glob.glob(os.path.join(clips, f"{i}.*"))]
             if miss:
                 bad.append(f"no rendered clip for beats: {', '.join(map(str, miss[:12]))}")
@@ -392,7 +392,7 @@ def review(st, pid, ev):
             bad.append("W/transitions.md missing (one row per scene change)")
         elif plan:
             rows = len(re.findall(r"^\s*\|?\s*\d{1,2}:\d{2}", open(tf, encoding="utf-8").read(), re.M))
-            scenes = len([b for b in plan.get("beats", []) if b.get("type") not in ("punch", "behind")])
+            scenes = len([b for b in plan.get("beats", []) if b.get("type") != "punch"])
             if rows < max(1, scenes // 2):
                 bad.append(f"transitions.md lists {rows} changes for {scenes} scenes: plan every change")
         if len(images(os.path.join(w, "review", "transitions"))) < 3:

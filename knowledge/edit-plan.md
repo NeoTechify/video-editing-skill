@@ -91,7 +91,6 @@ brain-circuit chart-line clock camera mic film wand-sparkles rocket shield-check
 | type | fields | use for |
 |---|---|---|
 | `punch` | `zoom` (1.06-1.18), `mode` push (smooth) / cut (instant) | emphasis on the face; renders nothing, zooms the footage around `face` |
-| `behind` | `text` (1-2 words), `color`, `width` (0.56), `y` (0.30), `font`, `mask` auto / rembg / grabcut | the video's main topic slamming in BEHIND the speaker with a boom, once, on its first mention (`editing-cuts.md`) |
 | `split` | `panel` list/kinetic/cards/stat (+ that panel's fields: list `title, items`; kinetic `text, size, underline`; cards `title, items` 2-4; stat `value, from, suffix, at, label`), `chip`, `face_zoom` (1.25), `hole` {x,y,w,h} | face in a rounded card on the LEFT, a graphic on the right: personal lines that also carry information |
 | `pip` | `file` (screen recording / b-roll), `start`, `card` {x,y,w,h} (default bottom-right 420x400), `face_zoom` (1.6), `border` | tutorials: the screen full frame, the speaker small in a corner |
 | `lowerline` | `items` [{text, say/at}], `y` | 2-4 short labels on a line over the face |
