@@ -11,6 +11,10 @@ By eye (look at `engine.py stills` + a few contact sheets of the final):
 - [ ] Captions: correct words, not over graphics, readable on the background, max 2 lines.
 - [ ] Sound: effects match visible events, nothing louder than the voice, no clicks at cuts, music ducked.
 - [ ] Voice: same pitch as the original (`audio.py check`), no robotic denoise artefacts.
+- [ ] No scene change in the middle of a sentence; every topic change rests on a finished visual.
+- [ ] Screen recordings: highlights only on frozen frames, around whole components, no grey dimming, windows centred.
+- [ ] Every number and comparison on screen matches what is said (before / after side by side).
+- [ ] Private details blurred (names in greetings, user paths, project lists, watermarks, emails).
 - [ ] Start: something happens before 3 s. End: CTA and a clean last frame (no cut mid-word).
 - [ ] 9:16 version: text inside the safe zone, the face in frame in every speaker shot.
 - [ ] File: plays from the start, correct length, 16:9 1920x1080 (or 1080x1920), -14 LUFS.

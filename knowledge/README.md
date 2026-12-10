@@ -23,6 +23,7 @@ Read only what the current decision needs. A learned style profile (`styles/*.js
 | [broll-and-layouts.md](broll-and-layouts.md) | b-roll choice and placement, split screen, picture-in-picture |
 | [transitions.md](transitions.md) | scene transitions |
 | [screen-and-presentation.md](screen-and-presentation.md) | screen recordings, tutorials, slides |
+| [tutorial-scenes.md](tutorial-scenes.md) | tutorials and explainers: 20 scene patterns (app launch, folder build, freeze -> zoom -> highlight, before / after...) and the pacing, highlight and layout rules that make them look pro |
 | [sound-design.md](sound-design.md) | voice enhancement, SFX choice/trim/stitch, music + ducking, loudness |
 | [color-grade.md](color-grade.md) | correcting / grading the camera footage |
 | [formats-and-safe-zones.md](formats-and-safe-zones.md) | 16:9 / 9:16 / 1:1 exports, platform specs, safe zones |

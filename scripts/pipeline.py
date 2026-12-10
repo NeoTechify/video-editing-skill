@@ -186,7 +186,9 @@ def card(st, pid):
                  "how it enters and leaves, what the camera does, which sound plays. This is the most important phase.",
             read=["knowledge/pipeline.md (shot list format)", "knowledge/pacing-and-face-time.md", "knowledge/hooks-and-retention.md",
                   "knowledge/graphics-and-sound-cues.md", "knowledge/edit-plan.md", "knowledge/transitions.md",
-                  "knowledge/formats-and-safe-zones.md (9:16)", "the style profile and preferences"],
+                  "knowledge/formats-and-safe-zones.md (9:16)", "knowledge/tutorial-scenes.md (tutorials / screen "
+                  "recordings / explainers: scene patterns, freeze -> zoom -> highlight, rest before every change)",
+                  "the style profile and preferences"],
             steps=["Tag every sentence of the transcript (hook, step, data, tool, demo, emotion, opinion, story, cta).",
                    f"Write {w}/shot_list.md: one row per shot, at least one row every 3 s, with time in -> out, the spoken "
                    "words, layout, what appears / moves / leaves (with easing and frames), camera move, transition in and out, sound.",
@@ -214,6 +216,7 @@ def card(st, pid):
             goal="Build every graphic of the shot list with real animation: physics-based motion, overlap, stagger, "
                  "living holds, the style's look. Nothing static, nothing generic.",
             read=["knowledge/motion-physics.md", "knowledge/motion-principles.md", "knowledge/kinetic-text.md",
+                  "knowledge/tutorial-scenes.md (for tutorials and explainers)",
                   "knowledge/infographics.md", "knowledge/typography.md", "knowledge/2d-3d-and-camera.md",
                   "the style profile and preferences (they win)"],
             steps=[f"python {S}/scripts/engine.py check {st.get('plan') or w + '/edit_plan.json'}  -> fix every !! line",
@@ -231,7 +234,8 @@ def card(st, pid):
             steps=[f"Write {w}/transitions.md: one row per scene change - time, from -> to, type, length, sound, why.",
                    "Set them in the plan (transition, jumpcuts, camera, grade).",
                    f"Render a draft around each change and look at before / middle / after stills ({rv}/transitions/)."],
-            checklist=["every scene change listed", "no hard switch from a graphic to the speaker", "one whoosh per "
+            checklist=["every scene change listed", "no change in the middle of a sentence; a rest on the finished "
+                       "visual before it", "no hard switch from a graphic to the speaker", "one whoosh per "
                        "designed transition, never the same twice in a row", "camera never static", "flash check clean"],
             proof="done transitions"),
         "captions": dict(

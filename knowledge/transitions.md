@@ -18,6 +18,10 @@ Never a plain hard switch from a graphic to the speaker.
 
 ## Smooth, never "slammed"
 
+**Never change scene in the middle of a sentence**, and let the outgoing scene rest on its finished state first
+(0.8-1.2 s after the last word, 1-2 s at a topic change). If the voice gives no room, insert a pause in the voice
+(silence after the sentence) instead of cutting early (`tutorial-scenes.md` "Pacing and rest").
+
 A scene change feels abrupt ("it just jumps") when the frame changes with nothing carrying the eye. Check every
 change against this list:
 - **Face <-> full-screen graphic**: dissolve 10-15 frames (`"transition": 12`, the default). 6-8 frames only for

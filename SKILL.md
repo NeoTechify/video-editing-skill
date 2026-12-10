@@ -154,8 +154,8 @@ Work in `W = PROJECT/preview/<name>/`. After each step, check the output before 
 1. **Transcribe**: `python SKILL_DIR/scripts/transcribe.py RAW W/transcript.json [--lang bn] [--prompt "names"]`.
    Read the whole transcript. Fix misheard names in the plan's `fix` map later.
 2. **Classify** the video (talking head, tutorial/screen recording, vlog, product, podcast clip, short) -
-   `knowledge/video-types.md` - and tag every sentence: `hook, intro/name, step, data, tool, demo, emotion,
-   opinion, story, transition, cta`. These tags drive layout choices.
+   `knowledge/video-types.md` (tutorials, screen recordings and explainers: also `knowledge/tutorial-scenes.md`),
+   and tag every sentence: `hook, intro/name, step, data, tool, demo, emotion, opinion, story, transition, cta`. These tags drive layout choices.
 3. **Rough cut**: `python SKILL_DIR/scripts/roughcut.py plan RAW W/transcript.json W` then READ `W/cuts.txt`.
    Undo wrong cuts in `W/cuts.json` (retake detection can be wrong), then
    `python SKILL_DIR/scripts/roughcut.py render RAW W/cuts.json W/cut.mp4`. From now on `W/cut.mp4` and

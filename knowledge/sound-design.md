@@ -96,6 +96,9 @@ globally with `sfx_map`.
 - Vary similar sounds (alternate two whooshes) so repetition isn't obvious.
 - Place the sound at the visual peak (whoosh slightly before the move's middle; pop exactly on the scale peak).
 - Serious / sad topics: almost no sound effects.
+- Tutorials and explainers: 4-6 effects per minute, each on a visible click, drop, tick or reveal (30 a minute is noise).
+- Need room between topics? Insert short silences after sentences (~0.85 s gap, 1.4 s at a chapter change, starting
+  ~0.12 s after the last word) instead of cutting words or speeding the voice up.
 
 ## 3. Music (optional)
 
